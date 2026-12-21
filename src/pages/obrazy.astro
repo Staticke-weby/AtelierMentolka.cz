@@ -1,0 +1,149 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE, formatPrice } from '../lib/site';
+import { breadcrumbSchema, faqSchema, itemListSchema, productSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('obrazy');
+if (!entry) throw new Error('Chybí obsah stránky Obrazy (src/content/pages/obrazy.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const paintings = content.paintings;
+const renderedPaintings = await Promise.all(
+  paintings.map(async (painting) => ({ ...painting, Content: (await render(painting)).Content })),
+);
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Obrazy k prodeji', href: '/obrazy/' },
+];
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  faqSchema(d.faq),
+  itemListSchema(
+    'Obrazy k prodeji v Atelieru Mentolka',
+    paintings.map((p) => ({ name: `${p.data.title} – ${p.data.dimensions}`, url: `/obrazy/#${p.id}` })),
+  ),
+  ...paintings.map((p) => productSchema(p.data, `${SITE.url}/obrazy/#${p.id}`)),
+];
+
+const buyMail = (title: string, price: number) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent(`Zájem o obraz: ${title}`)}&body=${encodeURIComponent(`Dobrý den,\n\nmám zájem o obraz ${title} (${formatPrice(price)}). Prosím o další informace k předání.\n\nDěkuji,\n`)}`;
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema} ogImage="/images/obrazy/andel-poznani.webp">
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    accent={d.accent}
+    lead={d.lead}
+    tone="honey"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#obrazy">Prohlédnout obrazy <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--secondary btn--lg" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Dotaz k obrazům v Atelieru Mentolka')}`}><Icon name="mail" size={18} /> Zeptat se na obraz</a>
+  </PageHero>
+
+  <section class="section paintings-section" id="obrazy" aria-labelledby="paintings-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Aktuální nabídka</p>
+          <h2 class="section-title" id="paintings-title">Andělé a květiny, <em>které můžete mít doma</em></h2>
+          <p class="section-lead">Každý obraz je originál. Ceny jsou včetně DPH, předání probíhá osobně v Atelieru Mentolka.</p>
+        </div>
+      </div>
+
+      <div class="paintings-grid">
+        {
+          renderedPaintings.map((painting) => (
+            <article class="painting-card" id={painting.id} data-reveal>
+              <div class="painting-card__media">
+                <img src={painting.data.image} alt={painting.data.imageAlt} width="900" height="1120" loading="lazy" decoding="async" />
+                <span class:list={['painting-card__status', { 'is-sold': !painting.data.available }]}>
+                  {painting.data.available ? 'Originál k dispozici' : 'Prodáno'}
+                </span>
+              </div>
+              <div class="painting-card__body">
+                <div class="painting-card__head">
+                  <h3>{painting.data.title}</h3>
+                  <strong class="painting-card__price">{formatPrice(painting.data.price)}</strong>
+                </div>
+                <p class="painting-card__dims"><Icon name="sparkles" size={15} /> Ručně malovaný originál · {painting.data.dimensions}</p>
+                <div class="painting-card__desc">
+                  <painting.Content />
+                </div>
+                {
+                  painting.data.available ? (
+                    <a class="btn btn--primary btn--block" href={buyMail(painting.data.title, painting.data.price)}>
+                      Mám zájem o tento obraz <Icon name="arrow-right" size={17} />
+                    </a>
+                  ) : (
+                    <span class="btn btn--secondary btn--block" aria-disabled="true">Prodáno</span>
+                  )
+                }
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="section section--cream-2 paintings-story" aria-labelledby="painting-story-title">
+    <div class="container paintings-story__inner">
+      <div class="paintings-story__media" data-reveal>
+        <img src="/images/obrazy/andel-slunce.webp" alt="Obraz Anděl slunce od Aleny v interiéru" width="900" height="1178" loading="lazy" />
+        <span class="paintings-story__badge"><Icon name="heart" size={17} /> S láskou od Aleny</span>
+      </div>
+      <div class="paintings-story__copy" data-reveal>
+        <p class="eyebrow">Příběh za plátnem</p>
+        <h2 class="section-title" id="painting-story-title">{d.storyTitle}</h2>
+        <p class="section-lead">{d.story}</p>
+        <div class="paintings-story__contact">
+          <div>
+            <h3>{d.buyTitle}</h3>
+            <p>{d.buyText}</p>
+          </div>
+          <div class="paintings-story__actions">
+            <a class="btn btn--primary" href={`mailto:${d.contactEmail}?subject=${encodeURIComponent('Zájem o obraz z Atelieru Mentolka')}`}><Icon name="mail" size={18} /> Napsat e-mail</a>
+            <a class="btn btn--secondary" href={`tel:${d.contactPhone.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> {d.contactPhone}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight section--white" aria-label="O obrazech">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Nové obrazy, kurzy i akce"
+    accent="jako první."
+    text="Přidejte se do VIP skupiny na WhatsApp. Kromě nových termínů kurzů vám dáme vědět i o nových obrazech a akcích v Atelieru Mentolka."
+    perks={[
+      'Nové kurzy, workshopy a akce jako první',
+      'Informace o nových obrazech a vernisážích',
+      'Možnost zeptat se přímo, než cokoliv koupíte',
+    ]}
+  />
+
+  <Faq items={d.faq} eyebrow="Časté otázky k obrazům" title="Než si obraz odnesete domů" />
+</BaseLayout>

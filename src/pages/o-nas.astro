@@ -1,0 +1,130 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, localBusinessSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('o-nas');
+if (!entry) throw new Error('Chybí obsah stránky O nás (src/content/pages/o-nas.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'O nás', href: '/o-nas/' },
+];
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  localBusinessSchema(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/o-nas/`,
+    mainEntity: { '@id': `${SITE.url}/#organization` },
+  },
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema} ogImage={d.image}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    image={d.image}
+    imageAlt={d.imageAlt}
+    tone="cream"
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="/kurzy/">Prohlédnout kurzy <Icon name="arrow-right" size={18} /></a>
+    <a class="btn btn--secondary btn--lg" href="/kontakt/">Spojit se s námi</a>
+  </PageHero>
+
+  <div class="stats-strip">
+    <div class="container stats-strip__grid stats-strip__grid--three">
+      {
+        d.facts.map((fact: { value: string; label: string }) => (
+          <div class="stat">
+            <span class="stat__value">{fact.value}</span>
+            <span class="stat__label">{fact.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="section about-story" aria-labelledby="about-story-title">
+    <div class="container about-story__grid">
+      <div class="prose about-prose" data-reveal>
+        <Content />
+      </div>
+      <aside class="about-aside" data-reveal>
+        <figure class="about-aside__photo">
+          <img src="/images/terasa.webp" alt="Krytá terasa Atelieru Mentolka s dřevěným posezením, zeleným stolem a květinami" width="1600" height="760" loading="lazy" />
+          <figcaption><Icon name="heart" size={15} /> Naše krytá terasa – místo na kávu i odpočinek</figcaption>
+        </figure>
+        <div class="about-aside__note">
+          <p class="eyebrow">Naše pozvání</p>
+          <h2 id="about-story-title">Budeme rádi, když to tu bude žít</h2>
+          <p>Mentolka je tu pro vás – pro vaše kurzy, oslavy, nápady i obyčejné posezení u kávy. Těšíme se, že se poznáme.</p>
+          <a class="btn btn--primary" href="/kontakt/">Ozvat se nám <Icon name="arrow-right" size={17} /></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--cream-2 about-projects" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Co ještě děláme</p>
+          <h2 class="section-title" id="projects-title">Kromě Mentolky nás baví <em>i další projekty</em></h2>
+        </div>
+      </div>
+      <div class="projects-grid">
+        {
+          d.projects.map((project: any) => (
+            <a class="project-card" href={project.url} target="_blank" rel="noopener" data-reveal>
+              <span class="project-card__arrow"><Icon name="arrow-up-right" size={20} /></span>
+              <h3>{project.name}</h3>
+              <p>{project.text}</p>
+              <span class="project-card__link">Navštívit web <Icon name="arrow-right" size={16} /></span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight about-gallery-section" aria-label="Fotky z Atelieru Mentolka">
+    <div class="container">
+      <div class="about-gallery">
+        <figure data-reveal>
+          <img src="/images/atelier-hlavni.webp" alt="Světlý sál Atelieru Mentolka s mentolovými židlemi a dlouhým stolem" width="1600" height="1066" loading="lazy" />
+        </figure>
+        <figure data-reveal>
+          <img src="/images/atelier-bar.webp" alt="Bar v Atelieru Mentolka s logem a kávovarem" width="1600" height="760" loading="lazy" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Chcete zažít Mentolku"
+    accent="na vlastní kůži?"
+    text="Přidejte se do naší VIP skupiny na WhatsApp a dozvíte se o nových kurzech, workshopy i akcích jako první. Nebo se rovnou podívejte, co jsme pro vás připravili."
+    perks={[
+      'Nové kurzy a termíny jako první',
+      'Pozvánky na vernisáže a komunitní akce',
+      'Možnost napsat nám přímo, kdykoliv potřebujete',
+    ]}
+  />
+</BaseLayout>

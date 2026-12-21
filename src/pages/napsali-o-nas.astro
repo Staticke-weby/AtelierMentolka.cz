@@ -1,0 +1,209 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, itemListSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('napsali-o-nas');
+if (!entry) throw new Error('Chybí obsah stránky Napsali o nás (src/content/pages/napsali-o-nas.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+type PressKind = 'article' | 'video' | 'print';
+type Article = {
+  year: string;
+  date: string;
+  title: string;
+  source: string;
+  kind?: PressKind;
+  url?: string;
+  linkLabel?: string;
+  galleryUrl?: string;
+  galleryLabel?: string;
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  excerpt?: string;
+};
+const articles: Article[] = d.articles;
+const grouped = [...articles.reduce((map, article) => {
+  const list = map.get(article.year) ?? [];
+  list.push(article);
+  map.set(article.year, list);
+  return map;
+}, new Map<string, Article[]>())].sort((a, b) => Number(b[0]) - Number(a[0]));
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Napsali o nás', href: '/napsali-o-nas/' },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/napsali-o-nas/`,
+  },
+  ...(articles.some((a) => a.url)
+    ? [
+        itemListSchema(
+          'Napsali o nás – články a reportáže',
+          articles.filter((a) => a.url).map((a) => ({ name: a.title, url: a.url ?? '' })),
+        ),
+      ]
+    : []),
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    tone="cream"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--secondary btn--lg" href={SITE.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={17} /> Sledovat na Facebooku</a>
+  </PageHero>
+
+  <section class="section press-page" aria-label="Články o Atelieru Mentolka">
+    <div class="container">
+      {
+        grouped.map(([year, items]) => (
+          <div class="press-year" data-reveal>
+            <div class="press-year__head">
+              <span class="press-year__year">{year}</span>
+              <span class="press-year__line" aria-hidden="true" />
+              <span class="press-year__count">{items.length} {items.length === 1 ? 'článek' : items.length < 5 ? 'články' : 'článků'}</span>
+            </div>
+            <div class="press-grid">
+              {items.map((article) => {
+                const kind: PressKind = article.kind ?? (article.url ? 'article' : 'print');
+                const linkUrl = article.url ?? '';
+                const galleryUrl = article.galleryUrl ?? '';
+                const image = article.image ?? '';
+                const hasUrl = linkUrl.length > 0;
+                const hasGallery = galleryUrl.length > 0;
+                const hasImage = image.length > 0;
+                const linkLabel = article.linkLabel ?? (kind === 'video' ? 'Přehrát video' : 'Přečíst článek');
+                return (
+                  <article class:list={['press-card', { 'press-card--link': hasUrl, 'press-card--has-image': hasImage }]}>
+                    {hasImage && (
+                      <button
+                        type="button"
+                        class="press-card__media"
+                        data-press-lightbox
+                        data-src={image}
+                        data-caption={`${article.title} — ${article.source}, ${article.date}`}
+                        aria-label={`Zvětšit obrázek: ${article.title}`}
+                        title="Kliknutím zvětšíte obrázek"
+                      >
+                        <img
+                          src={image}
+                          alt={article.imageAlt ?? ''}
+                          width={article.imageWidth ?? 800}
+                          height={article.imageHeight ?? 600}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
+                    )}
+
+                    <div class="press-card__body">
+                      <p class="press-card__meta">
+                        <span class="tag tag--mint">{article.source}</span>
+                        <span>{article.date}</span>
+                        {kind === 'print' && <span class="press-card__kind">Tištěné vydání</span>}
+                        {kind === 'video' && <span class="press-card__kind">Video</span>}
+                      </p>
+                      <h3>
+                        {hasUrl ? (
+                          <a href={linkUrl} target="_blank" rel="noopener">{article.title}</a>
+                        ) : (
+                          article.title
+                        )}
+                      </h3>
+                      {article.excerpt && <p class="press-card__excerpt">{article.excerpt}</p>}
+                      <div class="press-card__actions">
+                        {hasUrl ? (
+                          <a class="press-card__more" href={linkUrl} target="_blank" rel="noopener">
+                            {linkLabel} <Icon name={kind === 'video' ? 'play' : 'arrow-up-right'} size={16} />
+                          </a>
+                        ) : (
+                          <span class="press-card__more press-card__more--print">
+                            <Icon name="info" size={15} /> {kind === 'print' ? 'Sken tištěného vydání' : article.source}
+                          </span>
+                        )}
+                        {hasGallery && (
+                          <a class="press-card__gallery" href={galleryUrl} target="_blank" rel="noopener">
+                            <Icon name="camera" size={16} /> {article.galleryLabel ?? 'Fotogalerie z akce'}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section section--tight section--white" aria-label="O textech a médiích">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Nové akce, kurzy a vernisáže"
+    accent="jako první."
+    text="Přidejte se do naší VIP skupiny na WhatsApp a mějte přehled o všem, co se v Mentolce chystá – od kurzů po kulturní akce."
+    perks={[
+      'Nové kurzy, workshopy a akce jako první',
+      'Pozvánky na vernisáže a komunitní setkání',
+      'Možnost zeptat se nás přímo ve skupině',
+    ]}
+  />
+
+  <dialog class="lightbox lightbox--press" data-press-dialog aria-label="Zvětšený obrázek z článku">
+    <button class="lightbox__close" type="button" aria-label="Zavřít zvětšený obrázek" data-press-close><Icon name="x" size={24} /></button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Předchozí obrázek" data-press-prev><Icon name="arrow-left" size={22} /></button>
+    <figure class="lightbox__figure">
+      <img alt="" data-press-img />
+      <figcaption data-press-caption></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Další obrázek" data-press-next><Icon name="arrow-right" size={22} /></button>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox';
+
+  initLightbox({
+    dialogSelector: '[data-press-dialog]',
+    triggerSelector: '[data-press-lightbox]',
+    imgSelector: '[data-press-img]',
+    captionSelector: '[data-press-caption]',
+    closeSelector: '[data-press-close]',
+    prevSelector: '[data-press-prev]',
+    nextSelector: '[data-press-next]',
+    getSrc: (trigger) => trigger.dataset.src ?? '',
+    getAlt: (trigger) => trigger.dataset.caption ?? '',
+  });
+</script>

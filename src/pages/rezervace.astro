@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('rezervace');
+if (!entry) throw new Error('Chybí obsah stránky Rezervace (src/content/pages/rezervace.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Rezervace', href: '/rezervace/' },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/rezervace/`,
+  },
+];
+const isExternal = (url: string) => url.startsWith('http');
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    tone="mint"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  />
+
+  <section class="section reservation-options" aria-labelledby="reservation-options-title">
+    <div class="container">
+      <h2 class="sr-only" id="reservation-options-title">Možnosti rezervace</h2>
+      <div class="reservation-grid">
+        {
+          d.options.map((option: any, i: number) => {
+            const external = isExternal(option.ctaUrl);
+            return (
+              <article class:list={['reservation-card', `reservation-card--${i + 1}`]} data-reveal>
+                <div class="reservation-card__top">
+                  <span class="reservation-card__icon"><Icon name={option.icon} size={26} /></span>
+                </div>
+                <h3>{option.title}</h3>
+                <p class="reservation-card__text">{option.text}</p>
+                <a
+                  class="btn btn--primary btn--lg btn--block"
+                  href={option.ctaUrl}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener' : undefined}
+                >
+                  {option.ctaLabel} <Icon name={external ? 'arrow-up-right' : 'arrow-right'} size={17} />
+                </a>
+                {option.ctaNote && <p class="reservation-card__note">{option.ctaNote}</p>}
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream-2 reservation-help-section" aria-labelledby="help-title">
+    <div class="container reservation-help">
+      <div class="reservation-help__copy" data-reveal>
+        <p class="eyebrow">Rádi poradíme</p>
+        <h2 class="section-title" id="help-title">{d.help.title}</h2>
+        <p class="section-lead">{d.help.text}</p>
+        <div class="reservation-help__contacts">
+          <a class="reservation-contact" href={`tel:${d.help.phone.replace(/\s/g, '')}`}>
+            <span><Icon name="phone" size={21} /></span>
+            <span><small>Zavolejte nám</small><strong>{d.help.phone}</strong></span>
+          </a>
+          <a class="reservation-contact" href={`mailto:${d.help.email}`}>
+            <span><Icon name="mail" size={21} /></span>
+            <span><small>Napište nám</small><strong>{d.help.email}</strong></span>
+          </a>
+        </div>
+        <div class="reservation-help__actions">
+          <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> WhatsApp VIP skupina</a>
+          <a class="link-arrow" href="/storno/">Storno podmínky kurzů a akcí <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+      <div class="reservation-help__card" data-reveal>
+        <div class="prose">
+          <Content />
+        </div>
+        <div class="reservation-help__mini">
+          <div><Icon name="calendar" size={20} /><span><strong>Prostor a oslavy</strong><small>online přes Reservanto</small></span></div>
+          <div><Icon name="palette" size={20} /><span><strong>Kurzy a workshopy</strong><small>přihlášení dle detailu kurzu</small></span></div>
+          <div><Icon name="chat" size={20} /><span><strong>Akce na klíč a dotazy</strong><small>e-mailem nebo telefonicky</small></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Chcete mít jistotu, že vám termín neuteče?"
+    accent="Budeme vám psát."
+    text="Ve VIP skupině na WhatsApp se dozvíte o nově vypsaných kurzech, volných místech i akcích v Mentolce jako první."
+  />
+</BaseLayout>

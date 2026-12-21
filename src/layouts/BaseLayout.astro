@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, canonicalUrl, getPragueYear, resolveYearTokens } from '../lib/site';
+import { getImageMeta } from '../lib/imageMeta';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  bodyClass?: string;
+}
+
+const {
+  title = `${SITE.name} – kreativní kurzy a pronájem prostoru | Tuřany u Slaného`,
+  description = SITE.description,
+  ogImage = SITE.ogImage,
+  ogImageAlt,
+  ogType = 'website',
+  noindex = false,
+  schema = [],
+  bodyClass = '',
+} = Astro.props;
+
+const site = Astro.site ?? new URL(SITE.url);
+const canonical = canonicalUrl(Astro.url.pathname, site);
+const pageYear = getPragueYear();
+const rawTitle = title;
+const rawDescription = description;
+const titleHasYear = rawTitle.includes('{year}');
+const descriptionHasYear = rawDescription.includes('{year}');
+const resolvedTitle = resolveYearTokens(rawTitle, pageYear);
+const resolvedDescription = resolveYearTokens(rawDescription, pageYear);
+const ogImageAbs = new URL(ogImage, SITE.url).toString();
+const ogImageMeta = getImageMeta(ogImage);
+const resolvedOgAlt = resolveYearTokens(
+  ogImageAlt ?? (ogImage === SITE.ogImage ? SITE.ogImageAlt : rawTitle),
+  pageYear,
+);
+const schemas = Array.isArray(schema) ? schema : [schema];
+---
+
+<!doctype html>
+<html lang="cs" data-build-year={pageYear}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-year={titleHasYear ? '' : undefined}>{resolvedTitle}</title>
+    <meta name="description" content={resolvedDescription} data-year={descriptionHasYear ? '' : undefined} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
+
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Atelier Mentolka" />
+    <meta property="og:title" content={resolvedTitle} data-year={titleHasYear ? '' : undefined} />
+    <meta property="og:description" content={resolvedDescription} data-year={descriptionHasYear ? '' : undefined} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageAbs} />
+    <meta property="og:image:secure_url" content={ogImageAbs} />
+    <meta property="og:image:type" content={ogImageMeta?.type ?? 'image/jpeg'} />
+    {ogImageMeta && <meta property="og:image:width" content={String(ogImageMeta.width)} />}
+    {ogImageMeta && <meta property="og:image:height" content={String(ogImageMeta.height)} />}
+    <meta property="og:image:alt" content={resolvedOgAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={resolvedTitle} data-year={titleHasYear ? '' : undefined} />
+    <meta name="twitter:description" content={resolvedDescription} data-year={descriptionHasYear ? '' : undefined} />
+    <meta name="twitter:image" content={ogImageAbs} />
+    <meta name="twitter:image:alt" content={resolvedOgAlt} />
+
+    <meta name="theme-color" content="#0f4c47" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="author" content="Atelier Mentolka" />
+    <meta name="geo.region" content="CZ-ST" />
+    <meta name="geo.placename" content="Tuřany u Slaného" />
+    <meta name="geo.position" content="50.2319175;14.0295675" />
+    <meta name="ICBM" content="50.2319175, 14.0295675" />
+
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
+    <!-- Měření návštěvnosti: Google Analytics 4 + Umami -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-RDPH6Z9LCN"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RDPH6Z9LCN');
+    </script>
+    <script is:inline defer src="https://navstevnost.pikapod.net/script.js" data-website-id="76e101b3-a946-4971-ae5f-e80577700308"></script>
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Přeskočit na obsah</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

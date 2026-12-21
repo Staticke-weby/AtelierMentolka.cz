@@ -1,0 +1,262 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, faqSchema, localBusinessSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('pronajem');
+if (!entry) throw new Error('Chybí obsah stránky Pronájem (src/content/pages/pronajem.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Pronájem prostoru', href: '/pronajem/' },
+];
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Pronájem ateliéru a multifunkčního prostoru Atelier Mentolka',
+  serviceType: 'Pronájem prostoru pro workshopy, kurzy, školení, teambuildingy, focení, vernisáže a oslavy',
+  description:
+    'Multifunkční ateliér 50 m² s terasou, barem, krbem, velkou TV a Wi-Fi v Tuřanech u Slaného. Kapacita 12–14 osob, pronájem od 2 700 Kč za 4 hodiny.',
+  provider: { '@id': `${SITE.url}/#organization` },
+  areaServed: ['Tuřany u Slaného', 'Slaný', 'Kladno', 'Středočeský kraj'],
+  offers: {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'CZK',
+    lowPrice: 2700,
+    highPrice: 8000,
+    offerCount: 3,
+    url: `${SITE.url}/pronajem/`,
+  },
+};
+
+const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSchema(), serviceSchema];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema} ogImage="/images/galerie/01.webp">
+  <PageHero
+    eyebrow={d.hero.eyebrow}
+    title={d.hero.title}
+    accent={d.hero.accent}
+    lead={d.hero.lead}
+    image={d.hero.image}
+    imageAlt={d.hero.imageAlt}
+    tone="mint"
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href={SITE.reservanto} target="_blank" rel="noopener">
+      Rezervovat termín <Icon name="arrow-up-right" size={18} />
+    </a>
+    <a class="btn btn--secondary btn--lg" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka pronájmu Atelieru Mentolka')}`}>
+      <Icon name="mail" size={18} /> Poslat poptávku
+    </a>
+  </PageHero>
+
+  <!-- FACTS -->
+  <div class="stats-strip">
+    <div class="container stats-strip__grid">
+      {
+        d.facts.map((fact: { value: string; label: string }) => (
+          <div class="stat">
+            <span class="stat__value">{fact.value}</span>
+            <span class="stat__label">{fact.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- AUDIENCE -->
+  <section class="section audience-section" aria-labelledby="audience-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Pro koho je Mentolka</p>
+          <h2 class="section-title" id="audience-title">Prostor, který se <em>přizpůsobí vám</em></h2>
+          <p class="section-lead">Téměř cokoliv, co budete chtít, se u nás může dít. Podívejte se, kdo u nás nejčastěji nachází zázemí pro svou akci.</p>
+        </div>
+      </div>
+      <div class="audience-grid">
+        {
+          d.audiences.map((item: any) => (
+            <article class="audience-card" data-reveal>
+              <span class="audience-card__icon"><Icon name={item.icon} size={22} /></span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- AMENITIES -->
+  <section class="section section--cream-2 amenities-section" aria-labelledby="amenities-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Vybavení atelieru</p>
+          <h2 class="section-title" id="amenities-title">Vše, co potřebujete, <em>na jednom místě</em></h2>
+          <p class="section-lead">Od techniky pro prezentaci po kávovar, dětský koutek a krytou terasu. Do Mentolky přijdete jen s nápadem – zbytek už tu najdete.</p>
+        </div>
+      </div>
+      <div class="amenities-grid">
+        {
+          d.amenities.map((item: any) => (
+            <article class="amenity-card" data-reveal>
+              <span class="amenity-card__icon"><Icon name={item.icon} size={23} /></span>
+              <div>
+                <h3>{item.label}</h3>
+                <p>{item.text}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section pricing-section" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Ceník pronájmu</p>
+          <h2 class="section-title" id="pricing-title">Transparentní ceny, <em>žádná překvapení</em></h2>
+          <p class="section-lead">Ceny pronájmu se pohybují v tomto rozmezí. Konkrétní cenovou nabídku vám rádi obratem zpracujeme – stačí poslat poptávku s termínem a představou o akci.</p>
+        </div>
+        <a class="btn btn--secondary section-head__link" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka pronájmu Atelieru Mentolka')}`}>
+          Nezávazně poptat <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+      <div class="pricing-grid">
+        {
+          d.pricing.map((plan: any) => (
+            <article class:list={['price-card', { 'price-card--featured': plan.featured }]} data-reveal>
+              <div class="price-card__head">
+                <h3>{plan.name}</h3>
+                <p class="price-card__period">{plan.period}</p>
+              </div>
+              <p class="price-card__price">
+                <strong>{plan.price}</strong>
+                {plan.unit && <span>{plan.unit}</span>}
+              </p>
+              <p class="price-card__text">{plan.text}</p>
+              <ul class="price-card__list">
+                <li><Icon name="check" size={16} strokeWidth={2.4} /> Celý prostor jen pro vaši skupinu</li>
+                <li><Icon name="check" size={16} strokeWidth={2.4} /> Nápojový balíček: káva, čaj a voda</li>
+                <li><Icon name="check" size={16} strokeWidth={2.4} /> Wi-Fi, TV 163 cm, kuchyňka a bar</li>
+              </ul>
+              <a class="btn btn--primary btn--block" href={SITE.reservanto} target="_blank" rel="noopener">
+                Poptat termín <Icon name="arrow-up-right" size={17} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <p class="pricing-note"><Icon name="info" size={17} /> Uvedené ceny jsou za 4 hodiny pronájmu. U celodenních akcí a vernisáží rádi připravíme nabídku na míru – napište nám na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section section--cream-2 gallery-section" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Fotogalerie</p>
+          <h2 class="section-title" id="gallery-title">Nahlédněte <em>dovnitř</em></h2>
+          <p class="section-lead">Světlý sál, bar, dětský koutek, zimní zahrada i zahrada s posezením. Klikněte na fotografii pro zvětšení.</p>
+        </div>
+      </div>
+      <div class="gallery-masonry" data-gallery>
+        {
+          d.gallery.map((item: any) => (
+            <a
+              class="gallery-item"
+              href={item.image}
+              data-lightbox
+              data-caption={item.alt}
+              aria-label={`Zvětšit fotografii: ${item.alt}`}
+            >
+              <img src={item.image} alt={item.alt} width="1400" height="1050" loading="lazy" decoding="async" />
+              <span class="gallery-item__zoom"><Icon name="sparkles" size={16} /> Zvětšit</span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="gallery-credit">Fotografie interiéru a exteriéru: David Hašek a archiv Atelieru Mentolka</p>
+    </div>
+  </section>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label="Galerie fotografií">
+    <button class="lightbox__close" type="button" aria-label="Zavřít galerii" data-lightbox-close><Icon name="x" size={24} /></button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Předchozí fotografie" data-lightbox-prev><Icon name="arrow-left" size={22} /></button>
+    <figure class="lightbox__figure">
+      <img alt="" data-lightbox-img />
+      <figcaption data-lightbox-caption></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Další fotografie" data-lightbox-next><Icon name="arrow-right" size={22} /></button>
+  </dialog>
+
+  <!-- PROSE DETAILS -->
+  <section class="section section--white space-prose" aria-label="Podrobnosti o pronájmu">
+    <div class="container space-prose__grid">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+      <aside class="space-aside" data-reveal>
+        <div class="space-aside__card">
+          <p class="eyebrow">Rychlé info</p>
+          <h2>Atelier Mentolka</h2>
+          <ul>
+            <li><Icon name="map-pin" size={18} /> <span>Tuřany 77<br />273 79 Tuřany u Slaného</span></li>
+            <li><Icon name="users" size={18} /> <span>12–14 osob na restaurační uspořádání</span></li>
+            <li><Icon name="home" size={18} /> <span>Atelier 50 m² · terasa 7 m²</span></li>
+            <li><Icon name="info" size={18} /> <span>1. patro, bez výtahu – prostor není bezbariérový</span></li>
+            <li><Icon name="car" size={18} /> <span>Parkování v ulicích obce</span></li>
+            <li><Icon name="phone" size={18} /> <span><a href={SITE.phoneHref}>{SITE.phone}</a> (také WhatsApp)</span></li>
+          </ul>
+          <a class="btn btn--primary btn--block" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat termín <Icon name="arrow-up-right" size={17} /></a>
+          <a class="btn btn--secondary btn--block" href={SITE.map} target="_blank" rel="noopener">Otevřít navigaci</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Chystáte akci a nechcete hlídat web?"
+    accent="Napište nám."
+    text="Ozvěte se přímo – rádi vám poradíme s termínem, uspořádáním i cateringem. A pokud chcete vědět o volných termínech a novinkách, přidejte se na WhatsApp."
+    perks={[
+      'Ověříme dostupnost termínu na míru',
+      'Poradíme s uspořádáním, cateringem i programem',
+      'Nové akce a kurzy v Mentolce jako první',
+    ]}
+  />
+
+  <Faq items={d.faq} eyebrow="Časté otázky k pronájmu" title="Co se nejčastěji ptáte před rezervací" />
+</BaseLayout>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox';
+
+  initLightbox({
+    dialogSelector: '[data-lightbox-dialog]',
+    triggerSelector: '[data-gallery] [data-lightbox]',
+    imgSelector: '[data-lightbox-img]',
+    captionSelector: '[data-lightbox-caption]',
+    closeSelector: '[data-lightbox-close]',
+    prevSelector: '[data-lightbox-prev]',
+    nextSelector: '[data-lightbox-next]',
+  });
+</script>

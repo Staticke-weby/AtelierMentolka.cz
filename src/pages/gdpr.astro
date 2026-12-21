@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('gdpr');
+if (!entry) throw new Error('Chybí obsah stránky GDPR (src/content/pages/gdpr.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Ochrana osobních údajů', href: '/gdpr/' },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/gdpr/`,
+  },
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.updatedLabel}
+    tone="cream"
+    compact
+    breadcrumbs={breadcrumbs}
+  />
+
+  <section class="section legal-section">
+    <div class="container container--narrow">
+      <div class="legal-card legal-card--long" data-reveal>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+      <div class="legal-help" data-reveal>
+        <p><Icon name="shield" size={19} /> Máte dotaz ke zpracování osobních údajů nebo chcete odvolat souhlas?</p>
+        <div>
+          <a class="btn btn--primary" href={`mailto:${SITE.email}`}><Icon name="mail" size={17} /> Napsat e-mail</a>
+          <a class="btn btn--secondary" href={SITE.phoneHref}><Icon name="phone" size={17} /> {SITE.phone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

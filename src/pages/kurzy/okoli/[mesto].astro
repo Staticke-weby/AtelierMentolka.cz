@@ -1,0 +1,265 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import EventCard from '../../../components/EventCard.astro';
+import Faq from '../../../components/Faq.astro';
+import WhatsAppCta from '../../../components/WhatsAppCta.astro';
+import { getSiteContent } from '../../../lib/content';
+import {
+  SITE,
+  getPragueYear,
+  resolveYearTokens,
+  resolveFaq,
+  renderYearHtml,
+  eventHeadline,
+} from '../../../lib/site';
+import { breadcrumbSchema, faqSchema, itemListSchema, localBusinessSchema } from '../../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const { locations } = await getSiteContent();
+  return locations.map((location) => ({
+    params: { mesto: location.id },
+    props: { location },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  location: CollectionEntry<'locations'>;
+}
+
+const { location: loc } = Astro.props;
+const d = loc.data;
+const content = await getSiteContent();
+const { Content } = await render(loc);
+const year = getPragueYear();
+const t = (value: string) => resolveYearTokens(value, year);
+
+const href = `/kurzy/okoli/${loc.id}/`;
+const absHref = new URL(href, SITE.url).toString();
+const upcoming = content.upcomingEvents;
+const allTopics = content.topics;
+const categories = content.categories;
+
+const title = t(d.title);
+const seoTitle = t(d.seoTitle);
+const seoDescription = t(d.seoDescription);
+const lead = t(d.lead);
+const distanceLabel = String(d.distanceKm).replace('.', ',');
+const note = d.note ?? 'Časy a vzdálenosti jsou orientační (mimo špičku); aktuální dopravní situaci ověřte v navigaci – v okolí probíhá stavba dálnice D7.';
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kurzy a akce', href: '/kurzy/' },
+  { name: 'Kurzy v okolí', href: '/kurzy/okoli/' },
+  { name: `Kurzy pro ${d.city}`, href },
+];
+
+const { display: faqDisplay, plain: faqPlain } = resolveFaq(d.faq, year);
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  localBusinessSchema(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${absHref}#webpage`,
+    url: absHref,
+    name: title,
+    description: seoDescription,
+    inLanguage: 'cs-CZ',
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    about: { '@type': 'City', name: d.city },
+    keywords: d.keywords.join(', '),
+  },
+  ...(upcoming.length > 0
+    ? [
+        itemListSchema(
+          `Aktuální termíny kurzů – ${d.city}`,
+          upcoming.map((e) => ({ name: eventHeadline(e), url: `/kurzy/${e.id}/` })),
+        ),
+      ]
+    : []),
+  ...(faqPlain.length > 0 ? [faqSchema(faqPlain)] : []),
+];
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={d.ogImage ?? SITE.ogImage}
+  ogImageAlt={d.ogImageAlt ?? title}
+  schema={schema}
+>
+  <PageHero
+    eyebrow={t(d.eyebrow)}
+    title={title}
+    titleHtml={renderYearHtml(d.title, year)}
+    lead={lead}
+    leadHtml={renderYearHtml(d.lead, year)}
+    tone={d.color}
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#terminy">Aktuální termíny <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      <Icon name="whatsapp" size={20} /> WhatsApp VIP skupina
+    </a>
+  </PageHero>
+
+  <!-- LOCAL FACTS -->
+  <section class="section section--tight location-facts" aria-label={`Dojezd z ${d.city} a praktické informace`}>
+    <div class="container">
+      <div class="location-facts__grid">
+        <div class="location-fact" data-reveal>
+          <span class="location-fact__icon"><Icon name="car" size={21} /></span>
+          <div>
+            <small>Z {d.city} k nám</small>
+            <strong>cca {d.driveMinutes} min autem</strong>
+            <span>{distanceLabel} km · {d.route}</span>
+          </div>
+        </div>
+        <div class="location-fact" data-reveal>
+          <span class="location-fact__icon"><Icon name="map-pin" size={21} /></span>
+          <div>
+            <small>Adresa atelieru</small>
+            <strong>Tuřany 77, 273 79</strong>
+            <span>Tuřany u Slaného, {d.region}</span>
+            <a class="link-arrow" href={SITE.map} target="_blank" rel="noopener">Otevřít navigaci <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </div>
+        <div class="location-fact" data-reveal>
+          <span class="location-fact__icon"><Icon name="info" size={21} /></span>
+          <div>
+            <small>Parkování</small>
+            <strong>V ulicích obce</strong>
+            <span>Na návsi, před ZŠ a MŠ Tuřany a u obecního úřadu. Podél zdi naproti Mentolce se momentálně parkovat nedá.</span>
+          </div>
+        </div>
+      </div>
+      <p class="location-facts__note"><Icon name="info" size={15} /> {note}</p>
+    </div>
+  </section>
+
+  <!-- EVENT OFFER -->
+  <section class="section category-events" id="terminy" aria-labelledby="location-events-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Aktuální nabídka <span data-year>{year}</span></p>
+          <h2 class="section-title" id="location-events-title">Kurzy a workshopy <em>v dosahu z {d.city}</em></h2>
+          <p class="section-lead">
+            {
+              upcoming.length > 0
+                ? `Právě máme vypsáno ${upcoming.length} ${upcoming.length === 1 ? 'termín' : upcoming.length < 5 ? 'termíny' : 'termínů'} – vyberte si téma, klikněte na kurz a zjistěte vše o obsahu, ceně i rezervaci.`
+                : 'Právě připravujeme nové termíny kurzů. Podívejte se na kompletní nabídku nebo se přidejte na WhatsApp a dozvíte se o nich jako první.'
+            }
+          </p>
+        </div>
+        <a class="link-arrow section-head__link" href="/kurzy/">Všechny kurzy a akce <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      {
+        upcoming.length > 0 ? (
+          <div class="events-grid">
+            {upcoming.map((event) => <EventCard event={event} />)}
+          </div>
+        ) : (
+          <div class="empty-state topic-empty">
+            <p>Prozatím nemáme vypsaný žádný termín. Část kurzů se opakuje každý rok – podívejte se na aktuální nabídku nebo si nechte poslat upozornění.</p>
+            <div class="topic-empty__actions">
+              <a class="btn btn--primary" href="/kurzy/">Zobrazit aktuální kurzy <Icon name="arrow-right" size={17} /></a>
+              <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Hlídat nové termíny</a>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        allTopics.length > 0 && (
+          <div class="topic-chips location-topics" data-reveal>
+            <p class="topic-chips__label">Témata, ze kterých si vyberete</p>
+            {allTopics.map((topic) => (
+              <a class="topic-chip" href={`/temata/${topic.id}/`}>
+                <Icon name={topic.data.icon} size={15} /> {topic.data.eyebrow}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- CONTENT + ASIDE -->
+  <section class="section section--cream-2 category-about">
+    <div class="container category-about__grid">
+      <div class="topic-content" data-reveal>
+        <div class="prose">
+          <Content />
+        </div>
+        {
+          d.nearby.length > 0 && (
+            <p class="location-nearby">
+              <Icon name="map-pin" size={16} /> <strong>Blízko je to i z:</strong> {d.nearby.join(' · ')}
+            </p>
+          )
+        }
+      </div>
+
+      <aside class="category-aside" data-reveal>
+        <p class="eyebrow">Rychlé odkazy</p>
+        <h2 class="category-aside__title">Kurzy, témata a cesta k nám</h2>
+        <div class="category-aside__links">
+          <a class="category-link category-link--mint" href="/kurzy/">
+            <span class="category-link__icon"><Icon name="calendar" size={21} /></span>
+            <span>
+              <strong>Všechny kurzy a termíny</strong>
+              <small>Kompletní aktuální nabídka kurzů a workshopů.</small>
+            </span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+          {
+            categories.map((cat) => (
+              <a class={`category-link category-link--${cat.data.color}`} href={`/kurzy/temata/${cat.id}/`}>
+                <span class="category-link__icon"><Icon name={cat.data.icon} size={21} /></span>
+                <span>
+                  <strong>{cat.data.name}</strong>
+                  <small>{cat.data.perex.split('.')[0]}.</small>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </a>
+            ))
+          }
+          <a class="category-link category-link--mint" href="/kontakt/">
+            <span class="category-link__icon"><Icon name="map-pin" size={21} /></span>
+            <span>
+              <strong>Cesta a parkování</strong>
+              <small>Podrobný popis cesty do Mentolky krok za krokem.</small>
+            </span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+          <a class="category-link category-link--rose" href="/kurzy/okoli/">
+            <span class="category-link__icon"><Icon name="car" size={21} /></span>
+            <span>
+              <strong>Dojezd z dalších měst</strong>
+              <small>Slaný, Kladno, Praha, Louny, Rakovník a další.</small>
+            </span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </div>
+        <div class="category-aside__cta">
+          <p><Icon name="whatsapp" size={18} /> Chcete vědět o nových termínech kurzů jako první?</p>
+          <a class="btn btn--wa btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+            <Icon name="whatsapp" size={19} /> Přidat se do VIP skupiny
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <WhatsAppCta compact title={t(d.ctaTitle)} accent={t(d.ctaAccent)} text={t(d.ctaText)} />
+
+  {faqDisplay.length > 0 && <Faq items={faqDisplay} eyebrow="Časté otázky k tématu" title={t(d.faqTitle)} />}
+</BaseLayout>

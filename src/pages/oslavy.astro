@@ -1,0 +1,306 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, faqSchema, localBusinessSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('oslavy');
+if (!entry) throw new Error('Chybí obsah stránky Oslavy (src/content/pages/oslavy.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Dětské oslavy', href: '/oslavy/' },
+];
+
+const themeImages: Record<string, { image: string; alt: string }> = {
+  aqua: { image: '/images/oslavy/01.webp', alt: 'Tématická výzdoba Malá mořská víla s balónky a podmořskou kulisou' },
+  mars: { image: '/images/oslavy/06.webp', alt: 'Vesmírná párty Mise na Mars – holčička s astronautskou helmou před měsícem' },
+};
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Tématické dětské narozeninové oslavy v Atelieru Mentolka',
+  serviceType: 'Dětské narozeninové oslavy s animátorkou',
+  description:
+    'Tématické narozeninové oslavy pro děti ve věku 5–10 let v Atelieru Mentolka v Tuřanech u Slaného. Témata Malá mořská víla a Mise na Mars, animátorka, tvořivé workshopy, tanečkohraní, výzdoba a fotostěna.',
+  provider: { '@id': `${SITE.url}/#organization` },
+  areaServed: ['Tuřany u Slaného', 'Slaný', 'Kladno', 'Středočeský kraj'],
+  offers: {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'CZK',
+    lowPrice: 4600,
+    highPrice: 6300,
+    offerCount: 2,
+    url: `${SITE.url}/oslavy/`,
+  },
+};
+
+const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSchema(), serviceSchema];
+const oslavyMail = `mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka dětské oslavy v Atelieru Mentolka')}`;
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema} ogImage="/images/oslavy/01.webp">
+  <PageHero
+    eyebrow={d.hero.eyebrow}
+    title={d.hero.title}
+    accent={d.hero.accent}
+    lead={d.hero.lead}
+    image={d.hero.image}
+    imageAlt={d.hero.imageAlt}
+    tone="rose"
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href={oslavyMail}><Icon name="mail" size={18} /> Poptat oslavu</a>
+    <a class="btn btn--secondary btn--lg" href="#balicky">Prohlédnout balíčky <Icon name="chevron-down" size={18} /></a>
+  </PageHero>
+
+  <div class="stats-strip">
+    <div class="container stats-strip__grid">
+      {
+        d.facts.map((fact: { value: string; label: string }) => (
+          <div class="stat">
+            <span class="stat__value">{fact.value}</span>
+            <span class="stat__label">{fact.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- THEMES -->
+  <section class="section party-themes-section" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Dvě oblíbená témata</p>
+          <h2 class="section-title" id="themes-title">Vyberte téma, <em>které děti nadchne</em></h2>
+          <p class="section-lead">Pro holčičky máme kouzelné téma Malá mořská víla, pro kluky dobrodružnou Misi na Mars. Oba programy vedou zkušené animátorky a děti si odnesou vlastnoruční výrobek, diplom i spoustu zážitků.</p>
+        </div>
+      </div>
+
+      <div class="party-themes">
+        {
+          d.themes.map((theme: any) => {
+            const img = themeImages[theme.tone] ?? themeImages.aqua;
+            return (
+              <article class={`party-theme party-theme--${theme.tone}`} data-reveal>
+                <div class="party-theme__media">
+                  <img src={img.image} alt={img.alt} width="1400" height="1050" loading="lazy" />
+                  <span class="party-theme__kicker"><Icon name={theme.icon} size={16} /> {theme.kicker}</span>
+                </div>
+                <div class="party-theme__body">
+                  <h3>{theme.name}</h3>
+                  <p>{theme.text}</p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <div class="animator-card" data-reveal>
+        <span class="animator-card__avatar" aria-hidden="true">L</span>
+        <div class="animator-card__copy">
+          <p class="eyebrow">O program se stará</p>
+          <h3>{d.animator.name} <span>· {d.animator.brand}</span></h3>
+          <p><strong>{d.animator.role}.</strong> {d.animator.text}</p>
+        </div>
+        <a class="btn btn--secondary animator-card__btn" href="https://www.partyhrani.cz/" target="_blank" rel="noopener">Partyhraní.cz <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="section section--cream-2 packages-section" id="balicky" aria-labelledby="packages-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Balíčky oslav</p>
+          <h2 class="section-title" id="packages-title">Vyberte si <em>Mini</em>, nebo <em>Maxi</em></h2>
+          <p class="section-lead">Oba balíčky jsou určené pro děti 5–10 let, trvají 3 hodiny a počítají s 8–12 dětmi. K ceně balíčku se připočítává pronájem atelieru na oslavu, který vychází na <strong>2 700 Kč</strong>.</p>
+        </div>
+        <a class="btn btn--secondary section-head__link" href={oslavyMail}><Icon name="mail" size={17} /> Poptat termín</a>
+      </div>
+
+      <div class="packages-grid">
+        {
+          d.packages.map((pkg: any) => (
+            <article class:list={['package-card', { 'package-card--featured': pkg.featured }]} data-reveal>
+              <div class="package-card__head">
+                <div>
+                  <h3>{pkg.name}</h3>
+                  <p class="package-card__subtitle">{pkg.subtitle}</p>
+                </div>
+                {pkg.featured && <span class="package-card__flag">Se vším všudy</span>}
+              </div>
+              <p class="package-card__price"><strong>{pkg.price}</strong> <span>za celý balíček</span></p>
+              <ul class="package-card__params">
+                <li><Icon name="users" size={16} /> {pkg.kids}</li>
+                <li><Icon name="heart" size={16} /> {pkg.age}</li>
+                <li><Icon name="clock" size={16} /> {pkg.duration}</li>
+              </ul>
+              <ul class="package-card__includes">
+                {pkg.includes.map((item: string) => (
+                  <li><span><Icon name="check" size={14} strokeWidth={2.6} /></span>{item}</li>
+                ))}
+              </ul>
+              <a class="btn btn--primary btn--lg btn--block" href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Poptávka oslavy – ${pkg.name}`)}`}>
+                Poptat {pkg.name} <Icon name="arrow-right" size={17} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <p class="packages-note"><Icon name="info" size={17} /> K ceně pronájmu se připočítává vámi zvolený animátorský balíček. Oslava s animátorkou má výhodnější cenu pronájmu Mentolky. Přesnou kalkulaci a dostupný termín vám rádi potvrdíme e-mailem nebo telefonicky.</p>
+    </div>
+  </section>
+
+  <!-- EXTRAS -->
+  <section class="section extras-section" aria-labelledby="extras-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Doprovodný program</p>
+          <h2 class="section-title" id="extras-title">Doladíme to <em>do posledního detailu</em></h2>
+          <p class="section-lead">Rádi pro vás zajistíme další program, občerstvení, dort i nápoje. Stačí říct, co byste si přáli – zbytek zařídíme.</p>
+        </div>
+      </div>
+      <div class="extras-grid">
+        {
+          d.extras.map((extra: any) => (
+            <article class="extra-card" data-reveal>
+              <div class="extra-card__head">
+                <span class="extra-card__icon"><Icon name={extra.icon} size={22} /></span>
+                <div>
+                  <h3>{extra.title}</h3>
+                  <p class="extra-card__person">{extra.person}</p>
+                </div>
+              </div>
+              <ul>
+                {extra.options.map((opt: string) => (
+                  <li><Icon name="check" size={15} strokeWidth={2.4} /> <span>{opt}</span></li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+      <p class="extras-note">
+        <Icon name="camera" size={17} /> Fotografie z oslav najdete v galerii níže. Těšíme se na vaše workshopy, oslavy i rodinné akce –
+        <a href={oslavyMail}>napište nám</a> nebo zavolejte na <a href={SITE.phoneHref}>{SITE.phone}</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section section--cream-2 gallery-section oslavy-gallery" aria-labelledby="party-gallery-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Z našich oslav</p>
+          <h2 class="section-title" id="party-gallery-title">Jak vypadá <em>oslava v Mentolce</em></h2>
+          <p class="section-lead">Podmořské království, vesmírná mise, tvoření, hry a hlavně spokojené děti. Klikněte na fotografii pro zvětšení.</p>
+        </div>
+      </div>
+      <div class="gallery-masonry" data-gallery>
+        {
+          d.gallery.map((item: any) => (
+            <a class="gallery-item" href={item.image} data-lightbox data-caption={item.alt} aria-label={`Zvětšit fotografii: ${item.alt}`}>
+              <img src={item.image} alt={item.alt} width="1400" height="1050" loading="lazy" decoding="async" />
+              <span class="gallery-item__zoom"><Icon name="sparkles" size={16} /> Zvětšit</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label="Galerie fotek z oslav">
+    <button class="lightbox__close" type="button" aria-label="Zavřít galerii" data-lightbox-close><Icon name="x" size={24} /></button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Předchozí fotografie" data-lightbox-prev><Icon name="arrow-left" size={22} /></button>
+    <figure class="lightbox__figure">
+      <img alt="" data-lightbox-img />
+      <figcaption data-lightbox-caption></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Další fotografie" data-lightbox-next><Icon name="arrow-right" size={22} /></button>
+  </dialog>
+
+  <!-- GOOD TO KNOW -->
+  <section class="section good-to-know" aria-labelledby="good-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Co s sebou a co ne</p>
+          <h2 class="section-title" id="good-title">Praktické <em>tipy na závěr</em></h2>
+        </div>
+      </div>
+      <div class="good-grid">
+        <article class="good-card good-card--yes" data-reveal>
+          <h3><span><Icon name="check" size={19} strokeWidth={2.5} /></span> Můžete si přinést navíc</h3>
+          <ul>
+            {d.goodToKnow.bring.map((item: string) => <li><Icon name="check" size={16} /> {item}</li>)}
+          </ul>
+          <p class="good-card__note">Vše bezplatně – žádné poplatky za vlastní dort, nápoje ani občerstvení.</p>
+        </article>
+        <article class="good-card good-card--no" data-reveal>
+          <h3><span><Icon name="x" size={19} strokeWidth={2.5} /></span> Co raději nechte doma</h3>
+          <ul>
+            {d.goodToKnow.avoid.map((item: string) => <li><Icon name="x" size={16} /> {item}</li>)}
+          </ul>
+          <p class="good-card__note">Ušetříte nám úklid a dětem i rodičům případné nepříjemnosti.</p>
+        </article>
+        <article class="good-card good-card--tips" data-reveal>
+          <h3><span><Icon name="heart" size={19} /></span> Naše doporučení</h3>
+          <ul>
+            {d.goodToKnow.tips.map((item: string) => <li><Icon name="arrow-right" size={16} /> {item}</li>)}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight section--white home-party-prose" aria-label="O dětských oslavách">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <Faq items={d.faq} eyebrow="Časté otázky k oslavám" title="Než rezervujete oslavu" />
+
+  <WhatsAppCta
+    compact
+    title="Chcete vědět o dalších akcích pro děti"
+    accent="i kurzech pro dospělé?"
+    text="Přidejte se do naší VIP skupiny na WhatsApp. Kromě nových kurzů a workshopů vám dáme vědět i o akcích pro rodiny s dětmi, které v Mentolce chystáme."
+    perks={[
+      'Nové kurzy, workshopy a akce pro děti jako první',
+      'Volná místa na oslavy a prázdninové programy',
+      'Možnost zeptat se přímo, než cokoliv rezervujete',
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox';
+
+  initLightbox({
+    dialogSelector: '[data-lightbox-dialog]',
+    triggerSelector: '[data-gallery] [data-lightbox]',
+    imgSelector: '[data-lightbox-img]',
+    captionSelector: '[data-lightbox-caption]',
+    closeSelector: '[data-lightbox-close]',
+    prevSelector: '[data-lightbox-prev]',
+    nextSelector: '[data-lightbox-next]',
+  });
+</script>

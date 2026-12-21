@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+---
+
+<BaseLayout
+  title="Stránka nenalezena (404) | Atelier Mentolka"
+  description="Tato stránka neexistuje nebo byla přesunuta. Prohlédněte si aktuální kurzy, pronájem prostoru a další informace o Atelieru Mentolka."
+  noindex
+>
+  <section class="notfound">
+    <div class="notfound__decor notfound__decor--one" aria-hidden="true"></div>
+    <div class="notfound__decor notfound__decor--two" aria-hidden="true"></div>
+    <div class="container notfound__inner">
+      <p class="eyebrow">Chyba 404</p>
+      <p class="notfound__code" aria-hidden="true">404</p>
+      <h1>Tady se <em>nic netvoří.</em></h1>
+      <p class="notfound__text">Stránka, kterou hledáte, neexistuje nebo se přestěhovala. Zkuste to jinudy – třeba na některý z našich kurzů nebo na domovskou stránku.</p>
+      <div class="notfound__actions">
+        <a class="btn btn--primary btn--lg" href="/">Zpět na domovskou stránku <Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--secondary btn--lg" href="/kurzy/">Prohlédnout kurzy a akce</a>
+      </div>
+      <div class="notfound__links">
+        <p>Často hledané stránky:</p>
+        <ul>
+          <li><a href="/pronajem/">Pronájem prostoru</a></li>
+          <li><a href="/oslavy/">Dětské oslavy</a></li>
+          <li><a href="/obrazy/">Obrazy k prodeji</a></li>
+          <li><a href="/kontakt/">Kontakt</a></li>
+          <li><a href="/whatsapp/">WhatsApp VIP skupina</a></li>
+        </ul>
+      </div>
+      <p class="notfound__contact">
+        Nebo nám rovnou napište: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={SITE.phoneHref}>{SITE.phone}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

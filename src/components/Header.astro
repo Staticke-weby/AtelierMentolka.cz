@@ -1,0 +1,209 @@
+---
+import { MAIN_NAV, SITE } from '../lib/site';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+const groupActive = (item: (typeof MAIN_NAV)[number]) =>
+  isActive(item.href) || ('children' in item && item.children?.some((c) => isActive(c.href)));
+---
+
+<div class="announcement" data-announcement>
+  <div class="container announcement__inner">
+    <p class="announcement__text">
+      <span class="announcement__spark" aria-hidden="true">✦</span>
+      <span><strong>Nové termíny kurzů</strong> se plní rychle. Buďte u toho první.</span>
+    </p>
+    <a class="announcement__link" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      Přidat se na WhatsApp <Icon name="arrow-right" size={15} />
+    </a>
+    <button class="announcement__close" type="button" aria-label="Zavřít upozornění" data-announcement-close>
+      <Icon name="x" size={16} />
+    </button>
+  </div>
+</div>
+
+<header class="site-header" data-header>
+  <div class="container header__inner">
+    <a class="brand" href="/" aria-label="Atelier Mentolka – domovská stránka">
+      <img src="/images/logo-mentolka.svg" alt="Atelier Mentolka" width="238" height="70" />
+    </a>
+
+    <nav class="nav" aria-label="Hlavní navigace">
+      <ul class="nav__list">
+        {
+          MAIN_NAV.map((item) =>
+            'children' in item && item.children ? (
+              <li class="nav__item nav__item--has-children" data-dropdown>
+                <button
+                  class:list={['nav__link', 'nav__toggle', { 'is-active': groupActive(item) }]}
+                  type="button"
+                  aria-expanded="false"
+                  data-dropdown-toggle
+                >
+                  {item.label}
+                  <Icon name="chevron-down" size={15} />
+                </button>
+                <ul class="dropdown">
+                  {item.children.map((child) => (
+                    <li>
+                      <a class:list={['dropdown__link', { 'is-active': isActive(child.href) }]} href={child.href}>
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li class="nav__item">
+                <a class:list={['nav__link', { 'is-active': isActive(item.href) }]} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a class="btn btn--wa btn--sm header__wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+        <Icon name="whatsapp" size={18} />
+        <span>WhatsApp VIP</span>
+      </a>
+      <a class="btn btn--primary btn--sm header__book" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat</a>
+      <button
+        class="nav-burger"
+        type="button"
+        aria-label="Otevřít menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" size={26} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+  <div class="mobile-menu__head">
+    <a class="brand" href="/" aria-label="Atelier Mentolka – domovská stránka">
+      <img src="/images/logo-mentolka.svg" alt="Atelier Mentolka" width="238" height="70" />
+    </a>
+    <button class="mobile-menu__close" type="button" aria-label="Zavřít menu" data-menu-close>
+      <Icon name="x" size={28} />
+    </button>
+  </div>
+  <nav class="mobile-menu__nav" aria-label="Mobilní navigace">
+    <a class:list={['mobile-link', { 'is-active': isActive('/kurzy/') }]} href="/kurzy/">Kurzy a akce <Icon name="arrow-up-right" size={20} /></a>
+    <a class:list={['mobile-link', { 'is-active': isActive('/pronajem/') }]} href="/pronajem/">Pronájem prostoru <Icon name="arrow-up-right" size={20} /></a>
+    <a class:list={['mobile-link', { 'is-active': isActive('/oslavy/') }]} href="/oslavy/">Dětské oslavy <Icon name="arrow-up-right" size={20} /></a>
+    <a class:list={['mobile-link', { 'is-active': isActive('/obrazy/') }]} href="/obrazy/">Obrazy k prodeji <Icon name="arrow-up-right" size={20} /></a>
+    <p class="mobile-menu__label">O atelieru</p>
+    <div class="mobile-menu__sub">
+      <a class:list={['mobile-sublink', { 'is-active': isActive('/o-nas/') }]} href="/o-nas/">O nás</a>
+      <a class:list={['mobile-sublink', { 'is-active': isActive('/probehlo/') }]} href="/probehlo/">Proběhlo</a>
+      <a class:list={['mobile-sublink', { 'is-active': isActive('/napsali-o-nas/') }]} href="/napsali-o-nas/">Napsali o nás</a>
+      <a class:list={['mobile-sublink', { 'is-active': isActive('/spolupracujeme/') }]} href="/spolupracujeme/">Spolupracujeme</a>
+      <a class:list={['mobile-sublink', { 'is-active': isActive('/kontakt/') }]} href="/kontakt/">Kontakt</a>
+    </div>
+  </nav>
+  <div class="mobile-menu__cta">
+    <a class="btn btn--wa btn--lg btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      <Icon name="whatsapp" size={20} /> Přidat se na WhatsApp VIP
+    </a>
+    <div class="mobile-menu__cta-row">
+      <a class="btn btn--primary" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat</a>
+      <a class="btn btn--secondary" href="/kurzy/">Prohlédnout kurzy</a>
+    </div>
+    <p class="mobile-menu__contact">
+      <a href={SITE.phoneHref}><Icon name="phone" size={15} /> {SITE.phone}</a>
+      <a href={`mailto:${SITE.email}`}><Icon name="mail" size={15} /> {SITE.email}</a>
+    </p>
+  </div>
+</div>
+
+<div class="mobile-bar" aria-label="Rychlé odkazy">
+  <a class="btn btn--wa btn--sm" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+    <Icon name="whatsapp" size={18} /> WhatsApp VIP
+  </a>
+  <a class="btn btn--primary btn--sm" href="/kurzy/">Kurzy a akce</a>
+</div>
+
+<script>
+  const announcement = document.querySelector<HTMLElement>('[data-announcement]');
+  const announcementKey = 'mentolka-announcement-closed';
+  try {
+    if (announcement && sessionStorage.getItem(announcementKey) === '1') {
+      announcement.hidden = true;
+    }
+  } catch {
+    /* sessionStorage might be unavailable */
+  }
+  document.querySelector('[data-announcement-close]')?.addEventListener('click', () => {
+    if (announcement) announcement.hidden = true;
+    try {
+      sessionStorage.setItem(announcementKey, '1');
+    } catch {
+      /* ignore */
+    }
+  });
+
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const onScroll = () => {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 12);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Desktop dropdown: hover works with CSS, click toggles for touch / keyboard
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((dropdown) => {
+    const toggle = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+    if (!toggle) return;
+    toggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const open = dropdown.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    dropdown.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!dropdown.contains(document.activeElement)) {
+          dropdown.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      }, 10);
+    });
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll<HTMLElement>('[data-dropdown].is-open').forEach((dropdown) => {
+      dropdown.classList.remove('is-open');
+      dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Mobile menu
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const setMenu = (open: boolean) => {
+    if (!menu || !openBtn) return;
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    openBtn.setAttribute('aria-label', open ? 'Zavřít menu' : 'Otevřít menu');
+    document.body.classList.toggle('menu-open', open);
+  };
+  openBtn?.addEventListener('click', () => setMenu(menu?.hidden ?? true));
+  closeBtn?.addEventListener('click', () => setMenu(false));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      setMenu(false);
+      document.querySelectorAll<HTMLElement>('[data-dropdown].is-open').forEach((d) => {
+        d.classList.remove('is-open');
+        d.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
+</script>

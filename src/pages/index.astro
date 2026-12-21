@@ -1,0 +1,306 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import EventCard from '../components/EventCard.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import Faq from '../components/Faq.astro';
+import { getSiteContent } from '../lib/content';
+import { SITE, eventHeadline } from '../lib/site';
+import { faqSchema, itemListSchema, localBusinessSchema, websiteSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('home');
+if (!entry) throw new Error('Chybí obsah domovské stránky (src/content/pages/home.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const upcoming = content.upcomingEvents;
+const featured = upcoming.slice(0, 6);
+const nextEvent = upcoming[0];
+const stats = d.stats.map((stat: { value: string; label: string }) =>
+  stat.value === 'auto' ? { ...stat, value: String(upcoming.length) } : stat,
+);
+
+const schema = [
+  localBusinessSchema(),
+  websiteSchema(),
+  faqSchema(d.faq),
+  itemListSchema(
+    'Nejbližší kurzy a workshopy v Atelieru Mentolka',
+    upcoming.slice(0, 6).map((e) => ({ name: eventHeadline(e), url: `/kurzy/${e.id}/` })),
+  ),
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <!-- HERO -->
+  <section class="home-hero">
+    <div class="home-hero__decor home-hero__decor--one" aria-hidden="true"></div>
+    <div class="home-hero__decor home-hero__decor--two" aria-hidden="true"></div>
+    <div class="container home-hero__inner">
+      <div class="home-hero__copy">
+        <p class="eyebrow">{d.hero.eyebrow}</p>
+        <h1>{d.hero.title} <em>{d.hero.accent}</em></h1>
+        <p class="home-hero__lead">{d.hero.lead}</p>
+        <div class="home-hero__actions">
+          <a class="btn btn--primary btn--lg" href="/kurzy/">
+            Prohlédnout kurzy <Icon name="arrow-right" size={19} />
+          </a>
+          <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+            <Icon name="whatsapp" size={20} /> WhatsApp VIP skupina
+          </a>
+        </div>
+        <ul class="home-hero__trust">
+          <li><span><Icon name="check" size={13} strokeWidth={2.6} /></span> Malé skupiny a osobní přístup</li>
+          <li><span><Icon name="check" size={13} strokeWidth={2.6} /></span> Vše na jednom místě v Tuřanech u Slaného</li>
+        </ul>
+      </div>
+
+      <div class="home-hero__media">
+        <div class="home-hero__photo">
+          <img
+            src={d.hero.image}
+            alt={d.hero.imageAlt}
+            width="1600"
+            height="1066"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <span class="home-hero__caption"><Icon name="map-pin" size={15} /> {d.hero.imageCaption}</span>
+        </div>
+        <img class="home-hero__seal" src="/images/logo-okrouhle.svg" alt="" width="160" height="160" aria-hidden="true" />
+        {
+          nextEvent ? (
+            <a class="home-hero__next" href={`/kurzy/${nextEvent.id}/`} data-home-next data-event-end={nextEvent.data.end.getTime()}>
+              <span class="home-hero__next-label">
+                <span class="home-hero__next-dot" aria-hidden="true" /> Nejbližší kurz
+              </span>
+              <strong>{eventHeadline(nextEvent)}</strong>
+              <span class="home-hero__next-date"><Icon name="calendar" size={14} /> {nextEvent.data.dateLabel}</span>
+              {nextEvent.data.timeLabel && (
+                <span class="home-hero__next-date"><Icon name="clock" size={14} /> {nextEvent.data.timeLabel}</span>
+              )}
+              <span class="home-hero__next-link">Zobrazit detail <Icon name="arrow-right" size={15} /></span>
+            </a>
+          ) : (
+            <a class="home-hero__next" href="/whatsapp/">
+              <span class="home-hero__next-label"><span class="home-hero__next-dot" aria-hidden="true" /> Nové termíny</span>
+              <strong>Právě připravujeme další kurzy</strong>
+              <span class="home-hero__next-link">Hlídat na WhatsApp <Icon name="arrow-right" size={15} /></span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="container stats-strip__grid">
+      {
+        stats.map((stat: { value: string; label: string }) => (
+          <div class="stat">
+            <span class="stat__value">{stat.value}</span>
+            <span class="stat__label">{stat.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- UPCOMING EVENTS -->
+  <section class="section section--cream-2 events-home" id="kurzy" aria-labelledby="events-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Kalendář akcí</p>
+          <h2 class="section-title" id="events-title">Nejbližší <em>kurzy a akce</em></h2>
+          <p class="section-lead">Vyberte si z tvorby, krásy i sladkého pečení. Místa jsou omezená, tak ať vám neutečou.</p>
+        </div>
+        <a class="btn btn--secondary section-head__link" href="/kurzy/">Všechny kurzy a akce <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      {
+        featured.length > 0 ? (
+          <div class="events-grid" data-home-upcoming>
+            {featured.map((event) => <EventCard event={event} />)}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p>Právě připravujeme nové termíny kurzů. Přidejte se na WhatsApp a dozvíte se o nich jako první.</p>
+            <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Přidat se do VIP skupiny</a>
+          </div>
+        )
+      }
+      <div class="events-home__foot">
+        <p><Icon name="info" size={17} /> Termíny průběžně doplňujeme. <a href="/kurzy/">Kompletní přehled kurzů</a> najdete vždy aktuální.</p>
+        <a class="link-arrow" href="/whatsapp/">Chci vědět o nových termínech jako první <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="section pillars-section" aria-labelledby="pillars-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Co u nás zažijete</p>
+          <h2 class="section-title" id="pillars-title">Jedno místo, <em>čtyři důvody</em>, proč k nám přijet</h2>
+        </div>
+        <p class="section-head__aside">
+          Ať už si chcete něco vyrobit, zorganizovat akci nebo jen objevit nový kousek do domova – v Mentolce jste na správném místě.
+        </p>
+      </div>
+      <div class="pillars-grid">
+        {
+          d.pillars.map((pillar: any) => (
+            <a class={`pillar-card pillar-card--${pillar.tone}`} href={pillar.href} data-reveal>
+              <span class="pillar-card__icon"><Icon name={pillar.icon} size={26} /></span>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.text}</p>
+              <span class="pillar-card__cta">{pillar.cta} <Icon name="arrow-right" size={17} /></span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta id="whatsapp" />
+
+  <!-- SPACE PREVIEW -->
+  <section class="section space-preview" aria-labelledby="space-title">
+    <div class="container space-preview__inner">
+      <div class="space-collage" data-reveal>
+        <div class="space-collage__main">
+          <img src={d.space.imageMain} alt={d.space.imageMainAlt} width="1600" height="760" loading="lazy" />
+        </div>
+        <div class="space-collage__small">
+          <img src={d.space.imageSmall} alt={d.space.imageSmallAlt} width="1600" height="760" loading="lazy" />
+        </div>
+        <span class="space-collage__badge"><Icon name="home" size={18} /> {d.space.priceNote}</span>
+      </div>
+      <div class="space-preview__copy" data-reveal>
+        <p class="eyebrow">{d.space.eyebrow}</p>
+        <h2 class="section-title" id="space-title">{d.space.title} <em>{d.space.accent}</em></h2>
+        <p class="section-lead">{d.space.text}</p>
+        <ul class="amenity-list">
+          {d.space.amenities.map((a: any) => (
+            <li><span><Icon name={a.icon} size={18} /></span>{a.label}</li>
+          ))}
+        </ul>
+        <div class="space-preview__actions">
+          <a class="btn btn--primary" href="/pronajem/">Prohlédnout pronájem <Icon name="arrow-right" size={17} /></a>
+          <a class="btn btn--secondary" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat termín <Icon name="arrow-up-right" size={16} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTIES PREVIEW -->
+  <section class="section parties-preview" aria-labelledby="parties-title">
+    <div class="container parties-preview__inner">
+      <div class="parties-preview__copy" data-reveal>
+        <p class="eyebrow">{d.parties.eyebrow}</p>
+        <h2 class="section-title" id="parties-title">{d.parties.title} <em>{d.parties.accent}</em></h2>
+        <p class="section-lead">{d.parties.text}</p>
+        <p class="parties-preview__note"><Icon name="info" size={17} /> {d.parties.note}</p>
+        <div class="parties-preview__actions">
+          <a class="btn btn--primary" href="/oslavy/">Prohlédnout balíčky oslav <Icon name="arrow-right" size={17} /></a>
+          <a class="btn btn--secondary" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka dětské oslavy v Atelieru Mentolka')}`}>Poptat oslavu</a>
+        </div>
+      </div>
+      <div class="parties-preview__themes">
+        {
+          d.parties.themes.map((theme: any) => (
+            <article class={`theme-card theme-card--${theme.tone}`} data-reveal>
+              <div class="theme-card__top">
+                <span class="theme-card__icon"><Icon name={theme.icon} size={24} /></span>
+              </div>
+              <h3>{theme.name}</h3>
+              <p class="theme-card__tagline">{theme.tagline}</p>
+              <p class="theme-card__detail">{theme.detail}</p>
+              <span class="theme-card__price">{theme.price}</span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="section story-preview" aria-labelledby="story-title">
+    <div class="container story-preview__inner">
+      <div class="story-preview__media" data-reveal>
+        <div class="story-preview__frame">
+          <img src={d.story.image} alt={d.story.imageAlt} width="1500" height="1000" loading="lazy" />
+        </div>
+        <span class="story-preview__caption"><Icon name="heart" size={15} /> {d.story.imageCaption}</span>
+        <span class="story-preview__blob" aria-hidden="true"></span>
+      </div>
+      <div class="story-preview__copy" data-reveal>
+        <p class="eyebrow">{d.story.eyebrow}</p>
+        <h2 class="section-title" id="story-title">{d.story.title} <em>{d.story.accent}</em></h2>
+        <p class="section-lead">{d.story.text}</p>
+        <blockquote class="story-preview__quote">
+          „Téměř cokoliv, co budete chtít, se u nás může dít.“
+        </blockquote>
+        <a class="btn btn--secondary" href="/o-nas/">Poznejte náš příběh <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESS -->
+  <section class="section section--cream-2 press-preview" aria-labelledby="press-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">V médiích</p>
+          <h2 class="section-title" id="press-title">Psali o nás</h2>
+        </div>
+        <a class="link-arrow section-head__link" href="/napsali-o-nas/">Všechny články <Icon name="arrow-right" size={17} /></a>
+      </div>
+      <div class="press-preview__grid">
+        {
+          d.press.map((item: any) => (
+            <a class="press-mini" href={item.url} target="_blank" rel="noopener" data-reveal>
+              <span class="press-mini__meta"><span class="tag">{item.source}</span><span>{item.date}</span></span>
+              <h3>{item.title}</h3>
+              <span class="press-mini__more">Přečíst článek <Icon name="arrow-up-right" size={16} /></span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SEO COPY FROM MARKDOWN -->
+  <section class="section section--tight section--white seo-block" aria-label="O Atelieru Mentolka">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <Faq items={d.faq} eyebrow="Časté otázky" title="Než se vydáte do Mentolky" />
+
+  <!-- FINAL CTA -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="final-cta" data-reveal>
+        <div class="final-cta__decor" aria-hidden="true"></div>
+        <div class="final-cta__copy">
+          <p class="eyebrow eyebrow--light">Těšíme se na vás</p>
+          <h2>Přijďte se podívat, <em>jak to u nás žije.</em></h2>
+          <p>Vyberte si kurz, rezervujte si prostor na vlastní akci nebo se stavte na kus řeči. Mentolka je tu pro vás.</p>
+        </div>
+        <div class="final-cta__actions">
+          <a class="btn btn--light btn--lg" href="/kurzy/">Prohlédnout kurzy <Icon name="arrow-right" size={18} /></a>
+          <a class="btn btn--ghost-light btn--lg" href="/kontakt/">Spojit se s námi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

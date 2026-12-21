@@ -1,0 +1,187 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppCta from '../components/WhatsAppCta.astro';
+import { getSiteContent } from '../lib/content';
+import { SITE, normalizeText } from '../lib/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('probehlo');
+if (!entry) throw new Error('Chybí obsah stránky Proběhlo (src/content/pages/probehlo.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+const topicsForTitle = (title: string) => content.archiveTopicsByTitle.get(normalizeText(title)) ?? [];
+
+const sortedYears = content.archiveYears;
+const totalEvents = content.archiveTotal;
+const yearLabels = sortedYears.map((y) => y.year);
+const yearRange = yearLabels.length > 1 ? `${yearLabels[yearLabels.length - 1]}–${yearLabels[0]}` : yearLabels[0] ?? '';
+const defaultYear = sortedYears[0]?.year ?? 'all';
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Proběhlo', href: '/probehlo/' },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/probehlo/`,
+  },
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    tone="cream"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#archiv">Prohlédnout archiv <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--secondary btn--lg" href={SITE.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={17} /> Fotoreporty na Facebooku</a>
+  </PageHero>
+
+  <section class="section archive-section" id="archiv" aria-labelledby="archive-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Archiv akcí</p>
+          <h2 class="section-title" id="archive-title">Ohlédnutí za tím, <em>co se u nás dělo</em></h2>
+          <p class="section-lead">Kurzy, workshopy, vernisáže, večírky i oslavy. V archivu najdete všech {totalEvents} akcí z let {yearRange} – od prvního otevření Mentolky až po letošní sezónu. Vyberte si rok, který vás zajímá.</p>
+        </div>
+        <a class="link-arrow section-head__link" href="/kurzy/">Co chystáme teď <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filtr archivu podle roku" data-archive-filter>
+        <button class="filter-chip" type="button" data-year="all" aria-pressed="false">Všechny roky</button>
+        {sortedYears.map((y) => <button class:list={['filter-chip', { 'is-active': y.year === defaultYear }]} type="button" data-year={y.year} aria-pressed={y.year === defaultYear ? 'true' : 'false'}>{y.year}</button>)}
+      </div>
+
+      <div class="archive-grid" data-archive-grid>
+        {
+          sortedYears.map((y) =>
+            y.events.map((event) => {
+              const eventTopics = topicsForTitle(event.title);
+              return (
+                <article class="archive-card" data-year={y.year} hidden={y.year !== defaultYear}>
+                  <a
+                    class="archive-card__media"
+                    href={event.image}
+                    data-lightbox
+                    data-caption={`${event.title} · ${event.date}`}
+                    aria-label={`Zvětšit plakát: ${event.title}`}
+                  >
+                    <img src={event.image} alt={event.alt} width="800" height="1120" loading="lazy" decoding="async" />
+                  </a>
+                  <div class="archive-card__body">
+                    <p class="archive-card__meta"><span class="tag tag--mint">{event.tag}</span><span>{event.date}</span></p>
+                    <h3>{event.title}</h3>
+                    {eventTopics.length > 0 && (
+                      <p class="archive-card__topics">
+                        <span class="archive-card__topics-label">Téma:</span>
+                        {eventTopics.map((tp) => (
+                          <a class="archive-topic" href={`/temata/${tp.id}/`}>{tp.data.eyebrow}</a>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              );
+            }),
+          )
+        }
+      </div>
+      <p class="archive-empty" hidden data-archive-empty>Pro zvolený rok zatím nemáme v archivu žádnou akci.</p>
+
+      <div class="archive-note" data-reveal>
+        <Icon name="camera" size={19} />
+        <p>{d.note} <a href={SITE.facebook} target="_blank" rel="noopener">Přejít na Facebook Atelieru Mentolka <Icon name="arrow-up-right" size={15} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label="Archiv plakátů">
+    <button class="lightbox__close" type="button" aria-label="Zavřít náhled" data-lightbox-close><Icon name="x" size={24} /></button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Předchozí plakát" data-lightbox-prev><Icon name="arrow-left" size={22} /></button>
+    <figure class="lightbox__figure">
+      <img alt="" data-lightbox-img />
+      <figcaption data-lightbox-caption></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Další plakát" data-lightbox-next><Icon name="arrow-right" size={22} /></button>
+  </dialog>
+
+  <section class="section section--tight section--white" aria-label="O archivu akcí">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    title="Chcete být u toho"
+    accent="příště?"
+    text="Přidejte se do VIP skupiny na WhatsApp a dozvíte se o nových kurzech, workshopy a akcích v Mentolce jako první. Ať vám neuteče další dobrý termín."
+    perks={[
+      'Nové kurzy a akce jako první',
+      'Volná místa a připomínky blížících se událostí',
+      'Možnost zeptat se nás přímo ve skupině',
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox';
+
+  const filterBar = document.querySelector<HTMLElement>('[data-archive-filter]');
+  const grid = document.querySelector<HTMLElement>('[data-archive-grid]');
+  if (filterBar && grid) {
+    const buttons = Array.from(filterBar.querySelectorAll<HTMLButtonElement>('[data-year]'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.archive-card'));
+    const empty = document.querySelector<HTMLElement>('[data-archive-empty]');
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const year = button.dataset.year ?? 'all';
+        buttons.forEach((b) => {
+          const active = b === button;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        let visible = 0;
+        cards.forEach((card) => {
+          const show = year === 'all' || card.dataset.year === year;
+          card.hidden = !show;
+          if (show) {
+            visible += 1;
+            card.classList.add('is-visible');
+          }
+        });
+        if (empty) empty.hidden = visible > 0;
+      });
+    });
+  }
+
+  initLightbox({
+    dialogSelector: '[data-lightbox-dialog]',
+    triggerSelector: '[data-archive-grid] [data-lightbox]',
+    imgSelector: '[data-lightbox-img]',
+    captionSelector: '[data-lightbox-caption]',
+    closeSelector: '[data-lightbox-close]',
+    prevSelector: '[data-lightbox-prev]',
+    nextSelector: '[data-lightbox-next]',
+    visibleTriggers: (triggers) =>
+      triggers.filter((link) => !link.closest<HTMLElement>('.archive-card')?.hidden),
+  });
+</script>

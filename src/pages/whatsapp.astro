@@ -1,0 +1,123 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import { SITE, WHATSAPP_CTA_LABEL } from '../lib/site';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('whatsapp');
+if (!entry) throw new Error('Chybí obsah stránky WhatsApp (src/content/pages/whatsapp.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'WhatsApp VIP skupina', href: '/whatsapp/' },
+];
+
+const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq)];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.hero.eyebrow}
+    title={d.hero.title}
+    accent={d.hero.accent}
+    lead={d.hero.lead}
+    tone="dark"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--wa-light btn--lg wa-hero__btn" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      <Icon name="whatsapp" size={23} /> {WHATSAPP_CTA_LABEL} <Icon name="arrow-right" size={19} />
+    </a>
+    <p class="wa-hero__note"><Icon name="shield" size={16} /> {d.hero.note}</p>
+  </PageHero>
+
+  <!-- BENEFITS -->
+  <section class="section wa-benefits" aria-labelledby="benefits-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Proč být ve skupině</p>
+          <h2 class="section-title" id="benefits-title">Čtyři důvody, proč se <em>přidat ještě dnes</em></h2>
+        </div>
+      </div>
+      <div class="wa-benefits__grid">
+        {
+          d.benefits.map((b: any) => (
+            <article class="wa-benefit" data-reveal>
+              <div class="wa-benefit__top">
+                <span class="wa-benefit__icon"><Icon name={b.icon} size={24} /></span>
+              </div>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS + JOIN -->
+  <section class="section section--cream-2 wa-steps" aria-labelledby="steps-title">
+    <div class="container wa-steps__inner">
+      <div class="wa-steps__copy" data-reveal>
+        <p class="eyebrow">Jak se přidat</p>
+        <h2 class="section-title" id="steps-title">Ve třech krocích <em>mezi námi</em></h2>
+        <ol class="wa-steps__list">
+          {d.steps.map((step: any, i: number) => (
+            <li>
+              <span class="wa-steps__num">{i + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="wa-steps__help">
+          Něco nefunguje nebo si nejste jistí? Napište nám na <a href={`mailto:${SITE.email}`}>{SITE.email}</a> nebo zavolejte na <a href={SITE.phoneHref}>{SITE.phone}</a>.
+        </p>
+      </div>
+
+      <aside class="wa-join-card" data-reveal>
+        <div class="wa-join-card__decor" aria-hidden="true"></div>
+        <span class="wa-join-card__icon"><Icon name="whatsapp" size={48} /></span>
+        <p class="wa-join-card__kicker">Atelier Mentolka · VIP</p>
+        <h2>Buďte první, kdo ví o novém kurzu</h2>
+        <p class="wa-join-card__text">Přidání je zdarma a nezávazné. Stačí kliknout na tlačítko, připojit se do VIP skupiny na WhatsApp a těšit se na novinky – i na to, že vám místo na kurzu neuteče.</p>
+        <a class="btn btn--wa-light btn--lg btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+          <Icon name="whatsapp" size={21} /> {WHATSAPP_CTA_LABEL}
+        </a>
+        <ul class="wa-join-card__list">
+          <li><Icon name="check" size={15} strokeWidth={2.6} /> Zdarma, bez předplatného</li>
+          <li><Icon name="check" size={15} strokeWidth={2.6} /> Přihlášení zabere chvilku</li>
+          <li><Icon name="check" size={15} strokeWidth={2.6} /> Kdykoliv můžete odejít</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SEO / PROSE -->
+  <section class="section section--white wa-prose" aria-label="O VIP skupině">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+      <div class="wa-prose__cta" data-reveal>
+        <p><Icon name="sparkles" size={18} /> Ať vám neuteče žádný termín.</p>
+        <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+          <Icon name="whatsapp" size={21} /> Přidat se do VIP skupiny na WhatsApp <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={d.faq} eyebrow="Časté otázky" title="Vše, co potřebujete vědět o VIP skupině" />
+</BaseLayout>

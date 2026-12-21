@@ -1,0 +1,44 @@
+---
+interface FaqItem {
+  q: string;
+  a: string;
+}
+interface Props {
+  items: FaqItem[];
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  fullWidth?: boolean;
+}
+const { items, eyebrow = 'Časté otázky', title = 'Na co se nás nejčastěji ptáte', intro, fullWidth = false } = Astro.props;
+---
+
+<section class:list={['section', 'faq-section', { 'faq-section--tight': fullWidth }]} aria-labelledby="faq-title">
+  <div class="container">
+    <div class:list={['faq-layout', { 'faq-layout--full': fullWidth }]}>
+      <div class="faq-intro" data-reveal>
+        <p class="eyebrow">{eyebrow}</p>
+        <h2 id="faq-title" class="section-title">{title}</h2>
+        {intro && <p class="section-lead">{intro}</p>}
+        <p class="faq-intro__help">
+          Nenašli jste odpověď? <a href="/kontakt/">Napište nám</a> nebo zavolejte na <a href="tel:+420731819760">731 819 760</a>.
+        </p>
+      </div>
+      <div class="faq-list" data-reveal>
+        {
+          items.map((item, index) => (
+            <details class="faq-item" open={index === 0}>
+              <summary>
+                <span class="faq-item__q">{item.q}</span>
+                <span class="faq-item__icon" aria-hidden="true" />
+              </summary>
+              <div class="faq-item__a">
+                <p set:html={item.a} />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

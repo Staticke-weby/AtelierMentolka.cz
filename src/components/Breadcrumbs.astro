@@ -1,0 +1,27 @@
+---
+interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  items: Crumb[];
+  light?: boolean;
+}
+const { items, light = false } = Astro.props;
+---
+
+<nav class:list={['breadcrumbs', { 'breadcrumbs--light': light }]} aria-label="Drobečková navigace">
+  <ol>
+    {
+      items.map((item, index) => (
+        <li>
+          {index === items.length - 1 ? (
+            <span aria-current="page">{item.name}</span>
+          ) : (
+            <a href={item.href}>{item.name}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

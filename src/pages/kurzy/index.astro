@@ -1,0 +1,230 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EventCard from '../../components/EventCard.astro';
+import EventRow from '../../components/EventRow.astro';
+import WhatsAppCta from '../../components/WhatsAppCta.astro';
+import Faq from '../../components/Faq.astro';
+import { getSiteContent } from '../../lib/content';
+import { SITE, eventHeadline } from '../../lib/site';
+import { breadcrumbSchema, faqSchema, itemListSchema } from '../../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('kurzy');
+if (!entry) throw new Error('Chybí obsah stránky Kurzy (src/content/pages/kurzy.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+const allEvents = content.events;
+const upcoming = content.upcomingEvents;
+const past = content.pastEvents;
+const categories = content.categories;
+const topics = content.topics;
+const locations = content.locations;
+
+const schema = [
+  breadcrumbSchema([
+    { name: 'Domů', url: '/' },
+    { name: 'Kurzy a akce', url: '/kurzy/' },
+  ]),
+  faqSchema(d.faq),
+  itemListSchema(
+    'Kurzy a workshopy v Atelieru Mentolka',
+    upcoming.map((e) => ({ name: eventHeadline(e), url: `/kurzy/${e.id}/` })),
+  ),
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.hero.eyebrow}
+    title={d.hero.title}
+    accent={d.hero.accent}
+    lead={d.hero.lead}
+    tone="mint"
+    compact
+    breadcrumbs={[
+      { name: 'Domů', href: '/' },
+      { name: 'Kurzy a akce', href: '/kurzy/' },
+    ]}
+  >
+    <a class="btn btn--primary btn--lg" href="#nejblizsi">Nejbližší termíny <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={20} /> WhatsApp VIP skupina</a>
+  </PageHero>
+
+  <!-- EVENTS -->
+  <section class="section kurzy-events" id="nejblizsi" aria-labelledby="events-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Vyberte si termín</p>
+          <h2 class="section-title" id="events-title">Nejbližší <em>kurzy a workshopy</em></h2>
+          <p class="section-lead">Klikněte na kartu kurzu a zobrazí se vám všechny podrobnosti – co se naučíte, co je v ceně i jak se přihlásit.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filtr kurzů podle tématu" data-filter-bar>
+        <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Všechny kurzy</button>
+        {
+          categories.map((cat) => (
+            <button class="filter-chip" type="button" data-filter={cat.id} aria-pressed="false">
+              {cat.data.name}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        upcoming.length > 0 ? (
+          <>
+            <div class="events-grid" data-upcoming-grid>
+              {upcoming.map((event) => <EventCard event={event} />)}
+            </div>
+            <div class="empty-state" hidden data-filter-empty>
+              <p>V této kategorii momentálně nemáme vypsaný žádný termín. Podívejte se na ostatní kurzy nebo nás sledujte na WhatsApp.</p>
+              <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Hlídat nové termíny</a>
+            </div>
+            <p class="events-count" data-events-count aria-live="polite">
+              Zobrazeno {upcoming.length} {upcoming.length === 1 ? 'kurz' : upcoming.length < 5 ? 'kurzy' : 'kurzů'} z {upcoming.length}.
+            </p>
+          </>
+        ) : (
+          <div class="empty-state">
+            <p>Právě připravujeme nové termíny kurzů. Přidejte se na WhatsApp a dozvíte se o nich jako první.</p>
+            <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Přidat se do VIP skupiny</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <WhatsAppCta
+    compact
+    id="whatsapp-kurzy"
+    title="Chcete vědět o nových termínech"
+    accent="ještě před ostatními?"
+    text="Kurzy vypisujeme průběžně a kapacity jsou malé. Ve VIP skupině na WhatsApp se o novém termínu dozvíte jako první – a můžete se hned zeptat, jestli je místo."
+  />
+
+  <!-- TOPICS -->
+  <section class="section section--tight kurzy-topics" aria-labelledby="topics-title">
+    <div class="container">
+      <div class="kurzy-topics__head">
+        <h2 class="sr-only" id="topics-title">Témata kurzů</h2>
+        <p class="kurzy-topics__hint"><Icon name="info" size={17} /> Tři témata, ze kterých si vyberete – klikněte a zobrazte si všechny kurzy dané kategorie.</p>
+      </div>
+      <div class="topics-grid">
+        {
+          categories.map((cat) => {
+            const count = allEvents.filter((e) => e.data.category === cat.id).length;
+            const upcomingCount = upcoming.filter((e) => e.data.category === cat.id).length;
+            return (
+              <a class={`topic-card topic-card--${cat.data.color}`} href={`/kurzy/temata/${cat.id}/`} data-reveal>
+                <span class="topic-card__icon"><Icon name={cat.data.icon} size={24} /></span>
+                <span class="topic-card__copy">
+                  <strong>{cat.data.name}</strong>
+                  <span>{cat.data.perex.split('.')[0]}.</span>
+                </span>
+                <span class="topic-card__meta">
+                  <span class="topic-card__count">{upcomingCount > 0 ? `${upcomingCount} ${upcomingCount === 1 ? 'termín' : upcomingCount < 5 ? 'termíny' : 'termínů'}` : `${count} v archivu`}</span>
+                  <Icon name="arrow-right" size={18} />
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+      {topics.length > 0 && (
+        <div class="topic-chips" data-reveal>
+          <p class="topic-chips__label">Hledáte něco konkrétního?</p>
+          {topics.map((topic) => (
+            <a class="topic-chip" href={`/temata/${topic.id}/`}>
+              <Icon name={topic.data.icon} size={15} /> {topic.data.eyebrow}
+            </a>
+          ))}
+        </div>
+      )}
+      {locations.length > 0 && (
+        <div class="topic-chips kurzy-locations" data-reveal>
+          <p class="topic-chips__label">Dojezd z okolí</p>
+          {locations.map((loc) => (
+            <a class="topic-chip" href={`/kurzy/okoli/${loc.id}/`}>
+              <Icon name="map-pin" size={14} /> {loc.data.city}
+              <span class="topic-chip__muted">· cca {loc.data.driveMinutes} min</span>
+            </a>
+          ))}
+          <a class="link-arrow" href="/kurzy/okoli/">Dojezd a okolí <Icon name="arrow-right" size={15} /></a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--cream-2 kurzy-past" aria-labelledby="past-title" data-past-events hidden={past.length === 0}>
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Archiv</p>
+          <h2 class="section-title" id="past-title">Tyto termíny už <em>proběhly</em></h2>
+          <p class="section-lead">Nestihli jste? Mrkněte na archiv nebo se přidejte na WhatsApp – další termín se může objevit velmi brzy.</p>
+        </div>
+        <a class="link-arrow section-head__link" href="/probehlo/">Celý archiv akcí <Icon name="arrow-right" size={17} /></a>
+      </div>
+      <div class="event-rows" data-past-rows>
+        {past.map((event) => <EventRow event={event} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight section--white seo-block" aria-label="O kurzech v Atelieru Mentolka">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <Faq items={d.faq} eyebrow="Časté otázky ke kurzům" title="Než se přihlásíte na kurz" />
+</BaseLayout>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  const grid = document.querySelector<HTMLElement>('[data-upcoming-grid]');
+  if (filterBar && grid) {
+    const buttons = Array.from(filterBar.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.event-card'));
+    const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+    const count = document.querySelector<HTMLElement>('[data-events-count]');
+
+    const applyFilter = (filter: string) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const archived = card.dataset.eventArchived === 'true';
+        const matches = filter === 'all' || card.dataset.category === filter;
+        card.hidden = archived || !matches;
+        if (!card.hidden) visible += 1;
+      });
+      if (empty) empty.hidden = visible > 0;
+      if (count) {
+        const total = cards.filter((c) => c.dataset.eventArchived !== 'true').length;
+        const noun = visible === 1 ? 'kurz' : visible > 1 && visible < 5 ? 'kurzy' : 'kurzů';
+        count.textContent = filter === 'all'
+          ? `Zobrazeno ${visible} ${noun} z ${total}.`
+          : `Zobrazeno ${visible} ${noun} z ${total} (filtr: ${buttons.find((b) => b.dataset.filter === filter)?.textContent?.trim()}).`;
+      }
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all';
+        buttons.forEach((b) => {
+          const active = b === button;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        applyFilter(filter);
+      });
+    });
+  }
+</script>

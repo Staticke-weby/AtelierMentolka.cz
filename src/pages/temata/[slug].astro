@@ -1,0 +1,308 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EventCard from '../../components/EventCard.astro';
+import EventRow from '../../components/EventRow.astro';
+import Faq from '../../components/Faq.astro';
+import WhatsAppCta from '../../components/WhatsAppCta.astro';
+import { getSiteContent } from '../../lib/content';
+import {
+  SITE,
+  getPragueYear,
+  resolveYearTokens,
+  resolveFaq,
+  renderYearHtml,
+  eventHeadline,
+} from '../../lib/site';
+import { breadcrumbSchema, faqSchema, itemListSchema } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const { topics } = await getSiteContent();
+  return topics.map((topic) => ({
+    params: { slug: topic.id },
+    props: { topic },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  topic: CollectionEntry<'topics'>;
+}
+
+const { topic } = Astro.props;
+const d = topic.data;
+const content = await getSiteContent();
+const { Content } = await render(topic);
+const year = getPragueYear();
+const t = (value: string) => resolveYearTokens(value, year);
+
+const href = `/temata/${topic.id}/`;
+const absHref = new URL(href, SITE.url).toString();
+const allLocations = content.locations;
+
+// 1) Kurzy přiřazené tématu přes `series` (aktuální i proběhlé termíny) – předpočítané v content.ts
+const bundle = content.topicBundles.get(topic.id);
+const upcoming = bundle?.upcoming ?? [];
+const past = bundle?.past ?? [];
+const learn = bundle?.learn ?? [];
+const matchedCategories = bundle?.categories ?? [];
+
+// 2) Odkazy na archiv (probehlo.md) – předpočítané párování podle archiveKeywords
+const archiveMatch = content.topicArchive.get(topic.id) ?? { count: 0, unique: [] };
+const archiveCount = archiveMatch.count;
+const archiveShown = archiveMatch.unique;
+
+// 3) Související témata – explicitně definovaná v `related` + automatické zpětné odkazy,
+// aby prolinkování témat bylo oboustranně konzistentní (když A uvádí B, B uvádí A).
+const relatedTopics = content.topicRelated.get(topic.id) ?? [];
+
+const title = t(d.title);
+const seoTitle = t(d.seoTitle);
+const seoDescription = t(d.seoDescription);
+const lead = t(d.lead);
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kurzy a akce', href: '/kurzy/' },
+  { name: title, href },
+];
+
+// FAQ: pro zobrazení mohou odpovědi obsahovat odkazy a `<span data-year>`; pro JSON-LD čistý text.
+const { display: faqDisplay, plain: faqPlain } = resolveFaq(d.faq, year);
+
+const webpageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${absHref}#webpage`,
+  url: absHref,
+  name: title,
+  description: seoDescription,
+  inLanguage: 'cs-CZ',
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  keywords: d.keywords.join(', '),
+};
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  webpageSchema,
+  ...(upcoming.length > 0
+    ? [
+        itemListSchema(
+          `Aktuální termíny – ${title}`,
+          upcoming.map((e) => ({ name: eventHeadline(e), url: `/kurzy/${e.id}/` })),
+        ),
+      ]
+    : []),
+  ...(faqPlain.length > 0 ? [faqSchema(faqPlain)] : []),
+];
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={d.ogImage ?? SITE.ogImage}
+  ogImageAlt={d.ogImageAlt ?? title}
+  schema={schema}
+>
+  <PageHero
+    eyebrow={t(d.eyebrow)}
+    title={title}
+    titleHtml={renderYearHtml(d.title, year)}
+    lead={lead}
+    leadHtml={renderYearHtml(d.lead, year)}
+    tone={d.color}
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#terminy">Aktuální termíny <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      <Icon name="whatsapp" size={20} /> WhatsApp VIP skupina
+    </a>
+  </PageHero>
+
+  <section class="section category-events topic-events" id="terminy" aria-labelledby="topic-events-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Aktuální nabídka <span data-year>{year}</span></p>
+          <h2 class="section-title" id="topic-events-title">Vyberte si <em>termín</em></h2>
+          <p class="section-lead">
+            {
+              upcoming.length > 0
+                ? `Aktuálně máme k tomuto tématu vypsáno ${upcoming.length} ${upcoming.length === 1 ? 'termín' : upcoming.length < 5 ? 'termíny' : 'termínů'}. Klikněte na kurz a zjistěte všechny podrobnosti – co se naučíte, co je v ceně i jak rezervovat místo.`
+                : 'Pro toto téma momentálně nemáme vypsaný žádný termín. Podívejte se na aktuální nabídku všech kurzů nebo se přidejte na WhatsApp – nové termíny vypisujeme průběžně.'
+            }
+          </p>
+        </div>
+        <a class="link-arrow section-head__link" href="/kurzy/">Všechny kurzy a akce <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      {
+        upcoming.length > 0 ? (
+          <div class="events-grid">
+            {upcoming.map((event) => <EventCard event={event} />)}
+          </div>
+        ) : (
+          <div class="empty-state topic-empty">
+            <p>Žádný vypsaný termín k tématu {title}. Mrkněte na kompletní aktuální nabídku kurzů nebo si nechte poslat upozornění, až vypíšeme nový termín.</p>
+            <div class="topic-empty__actions">
+              <a class="btn btn--primary" href="/kurzy/">Zobrazit aktuální kurzy <Icon name="arrow-right" size={17} /></a>
+              <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Hlídat nové termíny</a>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        past.length > 0 && (
+          <div class="category-past">
+            <h3 class="category-past__title">Již proběhlo</h3>
+            <div class="event-rows">
+              {past.map((event) => <EventRow event={event} />)}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--cream-2 category-about topic-about">
+    <div class="container category-about__grid">
+      <div class="topic-content" data-reveal>
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          learn.length > 0 && (
+            <section class="event-learn topic-learn" aria-labelledby="topic-learn-title">
+              <div class="event-learn__head">
+                <span class="event-learn__icon"><Icon name="sparkles" size={22} /></span>
+                <h2 id="topic-learn-title">Co se na kurzech k tomuto tématu naučíte</h2>
+              </div>
+              <ul class="event-learn__list">
+                {learn.map((item) => (
+                  <li>
+                    <span class="event-learn__check"><Icon name="check" size={14} strokeWidth={2.6} /></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          archiveCount > 0 && (
+            <aside class="topic-archive" aria-labelledby="topic-archive-title">
+              <div class="topic-archive__head">
+                <span class="topic-archive__icon"><Icon name="calendar" size={20} /></span>
+                <div>
+                  <h2 class="topic-archive__title" id="topic-archive-title">
+                    V archivu už jsme na téma pořádali {archiveCount} {archiveCount === 1 ? 'akci' : archiveCount < 5 ? 'akce' : 'akcí'}
+                  </h2>
+                  <p>Ohlédněte se za plakáty a pozvánkami z let 2022–<span data-year>{year}</span>.</p>
+                </div>
+              </div>
+              <ul class="topic-archive__list">
+                {archiveShown.map((ev) => (
+                  <li class="topic-archive__item">
+                    <span class="tag tag--mint">{ev.tag}</span>
+                    <span class="topic-archive__name">{ev.title}</span>
+                    <span class="topic-archive__date">{ev.date}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="topic-archive__more">
+                {archiveCount > archiveShown.length && <span>Některé akce měly více termínů. </span>}
+                <a class="link-arrow" href="/probehlo/">Prohlédnout celý archiv akcí <Icon name="arrow-right" size={15} /></a>
+              </p>
+            </aside>
+          )
+        }
+
+        {
+          allLocations.length > 0 && (
+            <div class="topic-chips topic-locations" data-reveal>
+              <p class="topic-chips__label">Dojezd z okolních měst</p>
+              {allLocations.map((loc) => (
+                <a class="topic-chip" href={`/kurzy/okoli/${loc.id}/`}>
+                  <Icon name="map-pin" size={14} /> {loc.data.city}
+                  <span class="topic-chip__muted">· cca {loc.data.driveMinutes} min</span>
+                </a>
+              ))}
+              <a class="link-arrow" href="/kurzy/okoli/">Přehled dojezdu <Icon name="arrow-right" size={15} /></a>
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="category-aside" data-reveal>
+        <p class="eyebrow">Rychlé odkazy</p>
+        <h2 class="category-aside__title">Aktuální nabídka a témata</h2>
+        <div class="category-aside__links">
+          <a class="category-link category-link--mint" href="/kurzy/">
+            <span class="category-link__icon"><Icon name="calendar" size={21} /></span>
+            <span>
+              <strong>Všechny kurzy a termíny</strong>
+              <small>Prohlédněte si kompletní aktuální nabídku kurzů a workshopů.</small>
+            </span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+          {
+            matchedCategories.map((cat) => (
+              <a class={`category-link category-link--${cat.data.color}`} href={`/kurzy/temata/${cat.id}/`}>
+                <span class="category-link__icon"><Icon name={cat.data.icon} size={21} /></span>
+                <span>
+                  <strong>{cat.data.name}</strong>
+                  <small>{cat.data.perex.split('.')[0]}.</small>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </a>
+            ))
+          }
+        </div>
+        <div class="category-aside__cta">
+          <p><Icon name="whatsapp" size={18} /> Chcete vědět o nových termínech k tématu {title} jako první?</p>
+          <a class="btn btn--wa btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+            <Icon name="whatsapp" size={19} /> Přidat se do VIP skupiny
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    relatedTopics.length > 0 && (
+      <section class="section section--tight topic-related" aria-labelledby="topic-related-title">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head__text" data-reveal>
+              <p class="eyebrow">Mohlo by se vám líbit</p>
+              <h2 class="section-title" id="topic-related-title">Související <em>témata</em></h2>
+            </div>
+            <a class="link-arrow section-head__link" href="/kurzy/">Všechny kurzy a témata <Icon name="arrow-right" size={17} /></a>
+          </div>
+          <div class="topic-related__grid">
+            {relatedTopics.map((rt) => (
+              <a class={`category-link category-link--${rt.data.color}`} href={`/temata/${rt.id}/`} data-reveal>
+                <span class="category-link__icon"><Icon name={rt.data.icon} size={21} /></span>
+                <span>
+                  <strong>{t(rt.data.title)}</strong>
+                  <small>{t(rt.data.lead)}</small>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <WhatsAppCta compact title={t(d.ctaTitle)} accent={t(d.ctaAccent)} text={t(d.ctaText)} />
+
+  {faqDisplay.length > 0 && <Faq items={faqDisplay} eyebrow="Časté otázky k tématu" title={t(d.faqTitle)} />}
+</BaseLayout>

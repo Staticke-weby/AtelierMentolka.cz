@@ -1,0 +1,88 @@
+---
+import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__logo" href="/" aria-label="Atelier Mentolka – domů">
+          <img src="/images/logo-mentolka.svg" alt="Atelier Mentolka" width="238" height="70" loading="lazy" />
+        </a>
+        <p class="footer__tagline">Multifunkční prostor v Tuřanech u Slaného, kde se tvoří nápady, kurzy, oslavy i vzpomínky.</p>
+        <div class="footer__social">
+          <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Atelier Mentolka na Facebooku">
+            <Icon name="facebook" size={18} />
+          </a>
+          <a href={SITE.whatsapp} target="_blank" rel="noopener nofollow" aria-label="WhatsApp VIP skupina">
+            <Icon name="whatsapp" size={19} />
+          </a>
+          <a href={`mailto:${SITE.email}`} aria-label="Poslat e-mail">
+            <Icon name="mail" size={19} />
+          </a>
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="footer__heading">Objevte</h2>
+        <ul class="footer__links">
+          <li><a href="/kurzy/">Kurzy a akce</a></li>
+          <li><a href="/kurzy/okoli/">Kurzy v okolí</a></li>
+          <li><a href="/pronajem/">Pronájem prostoru</a></li>
+          <li><a href="/oslavy/">Dětské oslavy</a></li>
+          <li><a href="/obrazy/">Obrazy k prodeji</a></li>
+          <li><a href="/rezervace/">Rezervace</a></li>
+          <li>
+            <a class="footer__wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+              <Icon name="whatsapp" size={15} /> WhatsApp VIP skupina
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="footer__heading">O atelieru</h2>
+        <ul class="footer__links">
+          <li><a href="/o-nas/">O nás</a></li>
+          <li><a href="/probehlo/">Proběhlo</a></li>
+          <li><a href="/napsali-o-nas/">Napsali o nás</a></li>
+          <li><a href="/spolupracujeme/">Spolupracujeme</a></li>
+          <li><a href="/kontakt/">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__col--contact">
+        <h2 class="footer__heading">Najdete nás</h2>
+        <address class="footer__contact">
+          <p>
+            <Icon name="map-pin" size={17} />
+            <span>Tuřany 77<br />273 79 Tuřany u Slaného</span>
+          </p>
+          <p>
+            <Icon name="phone" size={17} />
+            <a href={SITE.phoneHref}>+420 731 819 760</a>
+          </p>
+          <p class="footer__contact-note">Ing. Kamila Baloun · telefon i WhatsApp</p>
+          <p>
+            <Icon name="mail" size={17} />
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </p>
+        </address>
+        <a class="footer__map-link" href={SITE.map} target="_blank" rel="noopener">
+          Otevřít navigaci <Icon name="arrow-up-right" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} Atelier Mentolka · Provozuje Minty Events s.r.o., IČO 17665191</p>
+      <ul class="footer__legal">
+        <li><a href="/storno/">Storno podmínky</a></li>
+        <li><a href="/gdpr/">Ochrana osobních údajů</a></li>
+        <li><a href="https://www.123stranky.cz/" target="_blank" rel="noopener">Tvorba webu: 123stranky.cz</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

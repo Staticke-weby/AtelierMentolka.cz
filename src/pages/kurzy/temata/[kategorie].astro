@@ -1,0 +1,142 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import EventCard from '../../../components/EventCard.astro';
+import EventRow from '../../../components/EventRow.astro';
+import { getSiteContent } from '../../../lib/content';
+import { SITE, isPastEvent, sortEvents, eventHeadline } from '../../../lib/site';
+import { breadcrumbSchema, itemListSchema } from '../../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const { categories } = await getSiteContent();
+  return categories.map((category) => ({
+    params: { kategorie: category.id },
+    props: { category },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  category: CollectionEntry<'categories'>;
+}
+
+const { category } = Astro.props;
+const content = await getSiteContent();
+const { Content } = await render(category);
+const allCategories = content.categories;
+const events = sortEvents(content.events.filter((e) => e.data.category === category.id));
+const upcoming = events.filter((e) => !isPastEvent(e));
+const past = sortEvents(events, 'desc').filter((e) => isPastEvent(e));
+const allTopics = content.topics;
+const categoryTopics = allTopics.filter((t) => t.data.series.some((s) => events.some((e) => e.data.series === s)));
+const tone = category.data.color === 'rose' ? 'rose' : category.data.color === 'honey' ? 'honey' : 'mint';
+const href = `/kurzy/temata/${category.id}/`;
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kurzy a akce', href: '/kurzy/' },
+  { name: category.data.name, href },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  itemListSchema(category.data.title, upcoming.map((e) => ({ name: eventHeadline(e), url: `/kurzy/${e.id}/` }))),
+];
+---
+
+<BaseLayout title={category.data.seoTitle} description={category.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={category.data.name}
+    title={category.data.title}
+    lead={category.data.perex}
+    tone={tone}
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#terminy">Zobrazit termíny <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={20} /> WhatsApp VIP skupina</a>
+  </PageHero>
+
+  <section class="section category-events" id="terminy" aria-labelledby="category-events-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Aktuální nabídka</p>
+          <h2 class="section-title" id="category-events-title">Termíny: <em>{category.data.name.toLowerCase()}</em></h2>
+          <p class="section-lead">
+            {upcoming.length > 0
+              ? `Aktuálně máme vypsáno ${upcoming.length} ${upcoming.length === 1 ? 'termín' : upcoming.length < 5 ? 'termíny' : 'termínů'}. Klikněte na kurz a zjistěte všechny podrobnosti.`
+              : 'Nové termíny právě připravujeme. Přidejte se na WhatsApp a dozvíte se o nich jako první.'}
+          </p>
+        </div>
+        <a class="link-arrow section-head__link" href="/kurzy/">Všechny kurzy a akce <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      {
+        upcoming.length > 0 ? (
+          <div class="events-grid">
+            {upcoming.map((event) => <EventCard event={event} />)}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p>Pro tuto kategorii momentálně nemáme vypsaný žádný termín. Podívejte se na ostatní kurzy nebo nás sledujte na WhatsApp.</p>
+            <a class="btn btn--wa" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Hlídat nové termíny</a>
+          </div>
+        )
+      }
+
+      {
+        past.length > 0 && (
+          <div class="category-past">
+            <h3 class="category-past__title">Již proběhlo</h3>
+            <div class="event-rows">
+              {past.map((event) => <EventRow event={event} />)}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--cream-2 category-about">
+    <div class="container category-about__grid">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+      <aside class="category-aside" data-reveal>
+        <p class="eyebrow">Další témata</p>
+        <h2 class="category-aside__title">Mohlo by vás zajímat</h2>
+        <div class="category-aside__links">
+          {
+            allCategories.filter((c) => c.id !== category.id).map((c) => (
+              <a class={`category-link category-link--${c.data.color}`} href={`/kurzy/temata/${c.id}/`}>
+                <span class="category-link__icon"><Icon name={c.data.icon} size={21} /></span>
+                <span>
+                  <strong>{c.data.name}</strong>
+                  <small>{c.data.perex.split('.')[0]}.</small>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </a>
+            ))
+          }
+        </div>
+        {categoryTopics.length > 0 && (
+          <div class="category-aside__topics">
+            <p class="eyebrow">Témata podrobněji</p>
+            <div class="topic-chips">
+              {categoryTopics.map((topic) => (
+                <a class="topic-chip" href={`/temata/${topic.id}/`}>
+                  <Icon name={topic.data.icon} size={15} /> {topic.data.eyebrow}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+        <div class="category-aside__cta">
+          <p><Icon name="whatsapp" size={18} /> Chcete vědět o nových termínech jako první?</p>
+          <a class="btn btn--wa btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={19} /> Přidat se do VIP skupiny</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

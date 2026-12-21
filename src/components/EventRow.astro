@@ -1,0 +1,46 @@
+---
+import { CATEGORY_META, getEventDerived, eventBadgeLabel, type EventEntry } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  event: EventEntry;
+}
+const { event } = Astro.props;
+const d = event.data;
+const derived = getEventDerived(event);
+const status = derived.status;
+const category = CATEGORY_META[d.category];
+const href = derived.href;
+const { day, month, year } = derived.dateParts;
+const price = derived.priceShort;
+---
+
+<article
+  class:list={['event-row', `event-row--${status}`]}
+  data-event-card={status === 'past' ? 'past' : 'upcoming'}
+  data-event-end={d.end.getTime()}
+  data-category={d.category}
+>
+  <a class="event-row__poster" href={href} tabindex="-1" aria-hidden="true">
+    <img src={d.poster} alt="" width="96" height="136" loading="lazy" decoding="async" />
+  </a>
+  <div class="event-row__date" aria-hidden="true">
+    <span class="event-row__day">{day}</span>
+    <span class="event-row__month">{month} {year}</span>
+  </div>
+  <div class="event-row__main">
+    <div class="event-row__meta">
+      <span class:list={['tag', `tag--${category?.color ?? 'mint'}`]}>{category?.label ?? d.category}</span>
+      <span class="event-row__badge" data-badge="upcoming">{status === 'past' ? 'Proběhlo' : eventBadgeLabel(status)}</span>
+    </div>
+    <h3><a href={href}>{derived.headline}</a></h3>
+    <p class="event-row__sub">
+      <span><Icon name="calendar" size={14} /> {d.dateLabel}{d.timeLabel ? ` · ${d.timeLabel}` : ''}</span>
+      <span><Icon name="user" size={14} /> {d.lecturer}</span>
+    </p>
+  </div>
+  <div class="event-row__side">
+    {price && <strong class="event-row__price">{price}</strong>}
+    <a class="event-row__link" href={href}>Detail <Icon name="arrow-right" size={16} /></a>
+  </div>
+</article>

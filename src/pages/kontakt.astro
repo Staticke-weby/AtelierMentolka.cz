@@ -1,0 +1,202 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema, faqSchema, localBusinessSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('kontakt');
+if (!entry) throw new Error('Chybí obsah stránky Kontakt (src/content/pages/kontakt.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+const locations = content.locations;
+const contactSubject = 'Dotaz z webu Atelieru Mentolka';
+const contactBody = [
+  'Dobrý den,',
+  '',
+  'mám dotaz ohledně Atelieru Mentolka.',
+  '',
+  'Jméno a příjmení:',
+  'Telefon:',
+  'Termín nebo kurz (nepovinné):',
+  '',
+  'Děkuji,',
+].join('\r\n');
+const contactMailto = `mailto:${SITE.email}?subject=${encodeURIComponent(contactSubject)}&body=${encodeURIComponent(contactBody)}`;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kontakt', href: '/kontakt/' },
+];
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  localBusinessSchema(),
+  faqSchema(d.faq),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/kontakt/`,
+  },
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema} ogImage="/images/galerie/12.webp">
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    tone="mint"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href={SITE.phoneHref}><Icon name="phone" size={18} /> {SITE.phone}</a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={20} /> WhatsApp VIP skupina</a>
+    <a class="btn btn--secondary btn--lg" href={contactMailto}><Icon name="mail" size={18} /> Napsat e-mail</a>
+  </PageHero>
+
+  <!-- CONTACT CARDS -->
+  <section class="section section--tight contact-cards-section" aria-label="Kontaktní údaje">
+    <div class="container">
+      <div class="contact-cards">
+        <article class="contact-card" data-reveal>
+          <span class="contact-card__icon"><Icon name="map-pin" size={24} /></span>
+          <h2>Adresa atelieru</h2>
+          <address>
+            <strong>{d.address.name}</strong><br />
+            {d.address.street}<br />
+            {d.address.city}
+          </address>
+          <a class="link-arrow" href={d.mapUrl} target="_blank" rel="noopener">Otevřít navigaci <Icon name="arrow-up-right" size={16} /></a>
+        </article>
+        <article class="contact-card" data-reveal>
+          <span class="contact-card__icon"><Icon name="phone" size={24} /></span>
+          <h2>Telefon a WhatsApp</h2>
+          <p>
+            <strong>{d.contact.person}</strong><br />
+            <a href={d.contact.phoneHref}>{d.contact.phone}</a>
+          </p>
+          <p class="contact-card__note">Telefon zvedneme, kdykoliv to jde. Pokud ne, napište SMS nebo WhatsApp a ozveme se.</p>
+        </article>
+        <article class="contact-card" data-reveal>
+          <span class="contact-card__icon"><Icon name="mail" size={24} /></span>
+          <h2>E-mail</h2>
+          <p>
+            <a href={contactMailto}>{d.contact.email}</a>
+          </p>
+          <p class="contact-card__note">Píšete ohledně kurzu, oslavy nebo pronájmu? Do předmětu zprávy napište, čeho se to týká – lépe vám poradíme.</p>
+          <a class="btn btn--secondary btn--sm" href={contactMailto}><Icon name="mail" size={15} /> Napsat e-mail</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARRIVAL -->
+  <section class="section section--cream-2 arrival-section" aria-labelledby="arrival-title">
+    <div class="container arrival-grid">
+      <div class="arrival-copy" data-reveal>
+        <p class="eyebrow">Jak k nám</p>
+        <h2 class="section-title" id="arrival-title">Cesta do Mentolky <em>krok za krokem</em></h2>
+        <div class="arrival-steps">
+          {
+            d.arrival.map((text: string, i: number) => (
+              <div class="arrival-step">
+                <span class="arrival-step__num">{i + 1}</span>
+                <p>{text}</p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="arrival-parking">
+          <h3><span><Icon name="car" size={20} /></span> Parkování</h3>
+          <p>{d.parking}</p>
+        </div>
+      </div>
+      <div class="arrival-visual" data-reveal>
+        <figure class="arrival-visual__photo">
+          <img src="/images/galerie/12.webp" alt="Exteriér budovy Atelieru Mentolka v Tuřanech u Slaného – pohled z ulice" width="1400" height="1054" loading="lazy" />
+          <figcaption><Icon name="map-pin" size={16} /> Atelier Mentolka · Tuřany 77</figcaption>
+        </figure>
+        <div class="arrival-visual__map">
+          <div class="arrival-visual__map-pin"><Icon name="map-pin" size={26} /></div>
+          <div>
+            <strong>Tuřany 77, 273 79 Tuřany u Slaného</strong>
+            <span>Nedaleko Slaného, přibližně 2 km od centra.</span>
+          </div>
+          <a class="btn btn--primary btn--sm" href={d.mapUrl} target="_blank" rel="noopener">Navigovat <Icon name="arrow-up-right" size={15} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCAL AREA -->
+  {locations.length > 0 && (
+    <section class="section section--cream-2 contact-locations" aria-labelledby="contact-locations-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text" data-reveal>
+            <p class="eyebrow">Kurzy pro okolí</p>
+            <h2 class="section-title" id="contact-locations-title">Jezdíte k nám z <em>okolí?</em></h2>
+            <p class="section-lead">Atelier je v Tuřanech 77 u Slaného – podívejte se na přibližný dojezd a aktuální kurzy pro své město.</p>
+          </div>
+          <a class="link-arrow section-head__link" href="/kurzy/okoli/">Přehled dojezdu <Icon name="arrow-right" size={17} /></a>
+        </div>
+        <div class="topic-chips" data-reveal>
+          {locations.map((loc) => (
+            <a class="topic-chip" href={`/kurzy/okoli/${loc.id}/`}>
+              <Icon name="map-pin" size={14} /> {loc.data.city}
+              <span class="topic-chip__muted">· cca {loc.data.driveMinutes} min</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- TIPS + COMPANY -->
+  <section class="section contact-tips-section" aria-labelledby="tips-title">
+    <div class="container contact-tips-grid">
+      <div data-reveal>
+        <p class="eyebrow">Dobré vědět</p>
+        <h2 class="section-title" id="tips-title">Aby vám u nás bylo <em>příjemně</em></h2>
+        <p class="section-lead">Dvě drobnosti, které se hodí vědět předem – ať vás nic nepřekvapí.</p>
+      </div>
+      <div class="contact-tips-list">
+        {
+          d.tips.map((tip: any) => (
+            <article class="contact-tip" data-reveal>
+              <span class="contact-tip__icon"><Icon name={tip.title.includes('top') ? 'flame' : 'info'} size={22} /></span>
+              <div>
+                <h3>{tip.title}</h3>
+                <p>{tip.text}</p>
+              </div>
+            </article>
+          ))
+        }
+        <article class="contact-tip contact-tip--company" data-reveal>
+          <span class="contact-tip__icon"><Icon name="home" size={22} /></span>
+          <div>
+            <h3>Provozovatel</h3>
+            <p>{d.company.name} · {d.company.address} · IČO: {d.company.ico}</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight section--white" aria-label="Kontaktní informace">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <Faq items={d.faq} eyebrow="Časté otázky" title="Ptáte se na cestu a zázemí" />
+</BaseLayout>

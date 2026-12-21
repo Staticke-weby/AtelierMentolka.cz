@@ -1,0 +1,112 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import Faq from '../../../components/Faq.astro';
+import WhatsAppCta from '../../../components/WhatsAppCta.astro';
+import { getSiteContent } from '../../../lib/content';
+import { SITE, resolveFaq } from '../../../lib/site';
+import { breadcrumbSchema, faqSchema, itemListSchema, localBusinessSchema } from '../../../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('okoli');
+if (!entry) throw new Error('Chybí obsah stránky Kurzy v okolí (src/content/pages/okoli.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+const locations = content.locations;
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kurzy a akce', href: '/kurzy/' },
+  { name: 'Kurzy v okolí', href: '/kurzy/okoli/' },
+];
+
+const { display: faqDisplay, plain: faqPlain } = resolveFaq(d.faq ?? []);
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  localBusinessSchema(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE.url}/kurzy/okoli/#webpage`,
+    url: `${SITE.url}/kurzy/okoli/`,
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    inLanguage: 'cs-CZ',
+    isPartOf: { '@id': `${SITE.url}/#website` },
+  },
+  itemListSchema(
+    'Kurzy a workshopy podle dojezdu',
+    locations.map((loc) => ({ name: `Kurzy pro ${loc.data.city}`, url: `/kurzy/okoli/${loc.id}/` })),
+  ),
+  ...(faqPlain.length > 0 ? [faqSchema(faqPlain)] : []),
+];
+---
+
+<BaseLayout
+  title={entry.data.seoTitle}
+  description={entry.data.seoDescription}
+  schema={schema}
+>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    accent={d.accent}
+    lead={d.lead}
+    tone="mint"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#lokality">Vybrat město <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+      <Icon name="whatsapp" size={20} /> WhatsApp VIP skupina
+    </a>
+  </PageHero>
+
+  <section class="section location-index" id="lokality" aria-labelledby="locations-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Dojezd z měst</p>
+          <h2 class="section-title" id="locations-title">Vyberte si podle svého <em>města</em></h2>
+          <p class="section-lead">U každého města najdete přibližnou dobu jízdy, hlavní trasu, tipy na parkování a aktuální kurzy, které si můžete vybrat.</p>
+        </div>
+        <a class="link-arrow section-head__link" href="/kurzy/">Všechny kurzy a termíny <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      <div class="location-cards">
+        {
+          locations.map((loc) => {
+            const ld = loc.data;
+            const distance = String(ld.distanceKm).replace('.', ',');
+            return (
+              <a class={`location-card location-card--${ld.color}`} href={`/kurzy/okoli/${loc.id}/`} data-reveal>
+                <span class="location-card__meta"><Icon name="car" size={16} /> cca {ld.driveMinutes} min · {distance} km</span>
+                <strong class="location-card__city">{ld.city}</strong>
+                <span class="location-card__region">{ld.region}</span>
+                <span class="location-card__route">{ld.route}</span>
+                <span class="location-card__link">Kurzy pro {ld.city} <Icon name="arrow-right" size={16} /></span>
+              </a>
+            );
+          })
+        }
+      </div>
+
+      <p class="location-facts__note location-index__note"><Icon name="info" size={15} /> {d.note}</p>
+    </div>
+  </section>
+
+  <section class="section section--cream-2" aria-label="Jak to u nás chodí">
+    <div class="container container--narrow">
+      <div class="prose" data-reveal>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <WhatsAppCta compact title={d.ctaTitle} accent={d.ctaAccent} text={d.ctaText} />
+
+  {faqDisplay.length > 0 && <Faq items={faqDisplay} eyebrow="Časté otázky k dojezdu" title="Než vyrazíte do Mentolky" />}
+</BaseLayout>

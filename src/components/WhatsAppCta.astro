@@ -1,0 +1,94 @@
+---
+import { SITE, WHATSAPP_CTA_LABEL } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  accent?: string;
+  text?: string;
+  perks?: string[];
+  compact?: boolean;
+  id?: string;
+}
+
+const {
+  title = 'Nové kurzy a termíny se dozvíte',
+  accent = 'jako první.',
+  text = 'Přidejte se do naší VIP skupiny na WhatsApp. Nové termíny kurzů, workshopy a akce vám ukážou přímo v mobilu – bez zbytečných e-mailů a hledání na Facebooku.',
+  perks = [
+    'Nové kurzy a termíny jako první',
+    'Připomínky akcí, na které se chystáte',
+    'Možnost zeptat se na místa či detaily přímo',
+    'Inspirace a zákulisí Atelieru Mentolka',
+  ],
+  compact = false,
+  id,
+} = Astro.props;
+---
+
+<section class:list={['wa-band', { 'wa-band--compact': compact }]} id={id} aria-labelledby={id ? `${id}-title` : undefined}>
+  <div class="wa-band__decor wa-band__decor--one" aria-hidden="true"></div>
+  <div class="wa-band__decor wa-band__decor--two" aria-hidden="true"></div>
+  <div class="container wa-band__inner">
+    <div class="wa-band__copy" data-reveal>
+      <p class="eyebrow eyebrow--light"><Icon name="whatsapp" size={17} /> WhatsApp VIP skupina</p>
+      <h2 class="wa-band__title" id={id ? `${id}-title` : undefined}>{title} <em>{accent}</em></h2>
+      <p class="wa-band__text">{text}</p>
+      <ul class="wa-band__perks">
+        {perks.map((perk) => (
+          <li><span class="wa-band__check"><Icon name="check" size={14} strokeWidth={2.6} /></span>{perk}</li>
+        ))}
+      </ul>
+      <div class="wa-band__actions">
+        <a class="btn btn--wa-light btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+          <Icon name="whatsapp" size={21} /> {WHATSAPP_CTA_LABEL}
+        </a>
+        <span class="wa-band__note">Zdarma · přihlášení zabere chvilku</span>
+      </div>
+    </div>
+
+    <div class="wa-band__visual" aria-hidden="true" data-reveal>
+      <div class="wa-phone">
+        <div class="wa-phone__bar">
+          <span class="wa-phone__avatar">M</span>
+          <span class="wa-phone__group">
+            <strong>Atelier Mentolka · VIP</strong>
+            <small>skupina na WhatsApp</small>
+          </span>
+          <span class="wa-phone__menu">⋮</span>
+        </div>
+        <div class="wa-phone__chat">
+          <div class="wa-msg wa-msg--in">
+            <span class="wa-msg__author">Atelier Mentolka</span>
+            <p>Milí tvořiví! 🎨 Právě jsme vypsali nový termín kurzu a míst je jen pár.</p>
+            <time>9:12</time>
+          </div>
+          <div class="wa-msg wa-msg--in">
+            <p>Kdo se přidá? Podrobnosti najdete na našem webu ✨</p>
+            <time>9:12</time>
+          </div>
+          <div class="wa-msg wa-msg--out">
+            <p>Já! 🙋‍♀️ Už se těším!</p>
+            <time>9:15 ✓✓</time>
+          </div>
+          <div class="wa-msg wa-msg--in">
+            <p>Skvělé! Těšíme se na vás v Mentolce 🤍</p>
+            <time>9:16</time>
+          </div>
+        </div>
+        <div class="wa-phone__input">
+          <span>Napsat zprávu…</span>
+          <span class="wa-phone__send"><Icon name="arrow-right" size={15} /></span>
+        </div>
+      </div>
+      <div class="wa-float wa-float--top">
+        <span class="wa-float__icon"><Icon name="zap" size={18} /></span>
+        <span><strong>Nový termín</strong><small>informace dřív než na webu</small></span>
+      </div>
+      <div class="wa-float wa-float--bottom">
+        <span class="wa-float__dot"></span>
+        <span><strong>Přidáno do skupiny</strong><small>jedním kliknutím</small></span>
+      </div>
+    </div>
+  </div>
+</section>

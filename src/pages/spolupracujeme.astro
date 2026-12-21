@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import { getSiteContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const content = await getSiteContent();
+const entry = content.pagesById.get('spolupracujeme');
+if (!entry) throw new Error('Chybí obsah stránky Spolupracujeme (src/content/pages/spolupracujeme.md)');
+const { Content } = await render(entry);
+const d = entry.data.data;
+
+type Partner = { name: string; role: string; url: string; text: string; logo?: string };
+const partners: Partner[] = d.partners;
+const tones = ['mint', 'honey', 'rose', 'cream'];
+const monogram = (name: string) => {
+  const first = name.trim().charAt(0).toUpperCase();
+  return first || 'M';
+};
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Spolupracujeme', href: '/spolupracujeme/' },
+];
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: entry.data.seoTitle,
+    description: entry.data.seoDescription,
+    url: `${SITE.url}/spolupracujeme/`,
+  },
+];
+---
+
+<BaseLayout title={entry.data.seoTitle} description={entry.data.seoDescription} schema={schema}>
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    lead={d.lead}
+    tone="cream"
+    align="center"
+    compact
+    breadcrumbs={breadcrumbs}
+  >
+    <a class="btn btn--primary btn--lg" href="#partneri">Prohlédnout partnery <Icon name="chevron-down" size={18} /></a>
+    <a class="btn btn--secondary btn--lg" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Nabídka spolupráce s Atelierem Mentolka')}`}><Icon name="mail" size={18} /> Nabídnout spolupráci</a>
+  </PageHero>
+
+  <section class="section partners-section" id="partneri" aria-labelledby="partners-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <div class="section-head__text" data-reveal>
+          <p class="eyebrow">Kdo s námi tvoří</p>
+          <h2 class="section-title" id="partners-title">Skvělí lidé a značky, <em>kteří tvoří Mentolku s námi</em></h2>
+          <p class="section-lead">Od mediálních partnerů přes lektorky a dodavatele cateringu až po fotografy a vinaře. Klikněte na jméno a podívejte se, co dělají.</p>
+        </div>
+      </div>
+
+      <div class="partners-grid">
+        {
+          partners.map((partner, index) => {
+            const tone = tones[index % tones.length];
+            return (
+              <article class={`partner-card partner-card--${tone}`} data-reveal>
+                {partner.logo && (
+                  <div class="partner-card__logo">
+                    <img src={partner.logo} alt={`Logo ${partner.name}`} loading="lazy" decoding="async" />
+                  </div>
+                )}
+                <div class="partner-card__head">
+                  {!partner.logo && (
+                    <span class="partner-card__monogram" aria-hidden="true">{monogram(partner.name)}</span>
+                  )}
+                  <div>
+                    <p class="partner-card__role">{partner.role}</p>
+                    <h3>{partner.name}</h3>
+                  </div>
+                </div>
+                <p class="partner-card__text">{partner.text}</p>
+                {partner.url && (
+                  <a class="partner-card__link" href={partner.url} target="_blank" rel="noopener">
+                    Navštívit web <Icon name="arrow-up-right" size={16} />
+                  </a>
+                )}
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream-2 partner-cta-section">
+    <div class="container partner-cta">
+      <div data-reveal>
+        <p class="eyebrow">Spolupráce</p>
+        <h2 class="section-title">Hledáte prostor pro své kurzy, <em>workshopy nebo akci?</em></h2>
+        <p class="section-lead">Lektorkám, koučkám, firmám i kreativcům rádi nabídneme Mentolku jako zázemí. A pokud vám můžeme pomoci s organizací, webem nebo třeba medem a vínem – ozvěte se, spojíme síly.</p>
+        <div class="partner-cta__actions">
+          <a class="btn btn--primary btn--lg" href="/pronajem/">Pronájem prostoru <Icon name="arrow-right" size={18} /></a>
+          <a class="btn btn--secondary btn--lg" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Spolupráce s Atelierem Mentolka')}`}><Icon name="mail" size={18} /> Napsat nám</a>
+        </div>
+      </div>
+      <div class="partner-cta__card" data-reveal>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

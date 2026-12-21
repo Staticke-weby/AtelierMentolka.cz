@@ -1,0 +1,66 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  eyebrow?: string;
+  title: string;
+  titleHtml?: string;
+  accent?: string;
+  lead?: string;
+  leadHtml?: string;
+  image?: string;
+  imageAlt?: string;
+  breadcrumbs?: Crumb[];
+  tone?: 'mint' | 'cream' | 'rose' | 'honey' | 'dark';
+  align?: 'left' | 'center';
+  compact?: boolean;
+  children?: unknown;
+}
+const {
+  eyebrow,
+  title,
+  titleHtml,
+  accent,
+  lead,
+  leadHtml,
+  image,
+  imageAlt = '',
+  breadcrumbs,
+  tone = 'mint',
+  align = 'left',
+  compact = false,
+} = Astro.props;
+---
+
+<section class:list={['page-hero', `page-hero--${tone}`, { 'page-hero--center': align === 'center', 'page-hero--compact': compact, 'page-hero--with-image': !!image }]}>
+  <div class="page-hero__decor page-hero__decor--one" aria-hidden="true"></div>
+  <div class="page-hero__decor page-hero__decor--two" aria-hidden="true"></div>
+  <div class="container page-hero__inner">
+    <div class="page-hero__copy">
+      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{titleHtml ? <Fragment set:html={titleHtml} /> : title}{accent && <> <em>{accent}</em></>}</h1>
+      {leadHtml ? <p class="page-hero__lead" set:html={leadHtml} /> : lead && <p class="page-hero__lead">{lead}</p>}
+      <div class="page-hero__actions">
+        <slot />
+      </div>
+    </div>
+    {
+      image && (
+        <div class="page-hero__media" data-reveal>
+          <div class="page-hero__frame">
+            <img src={image} alt={imageAlt} width="1200" height="900" loading="eager" />
+          </div>
+          <span class="page-hero__sticker" aria-hidden="true">
+            <Icon name="sparkles" size={18} /> Mentolka
+          </span>
+        </div>
+      )
+    }
+  </div>
+</section>
