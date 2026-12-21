@@ -14,6 +14,10 @@ const entry = content.pagesById.get('pronajem');
 if (!entry) throw new Error('Chybí obsah stránky Pronájem (src/content/pages/pronajem.md)');
 const { Content } = await render(entry);
 const d = entry.data.data;
+const inquiryHref = (plan?: string) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent(
+    plan ? `Poptávka pronájmu Atelieru Mentolka – ${plan}` : 'Poptávka pronájmu Atelieru Mentolka',
+  )}`;
 
 const breadcrumbs = [
   { name: 'Domů', href: '/' },
@@ -56,7 +60,7 @@ const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSc
     <a class="btn btn--primary btn--lg" href={SITE.reservanto} target="_blank" rel="noopener">
       Rezervovat termín <Icon name="arrow-up-right" size={18} />
     </a>
-    <a class="btn btn--secondary btn--lg" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka pronájmu Atelieru Mentolka')}`}>
+    <a class="btn btn--secondary btn--lg" href={inquiryHref()}>
       <Icon name="mail" size={18} /> Poslat poptávku
     </a>
   </PageHero>
@@ -134,7 +138,7 @@ const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSc
           <h2 class="section-title" id="pricing-title">Transparentní ceny, <em>žádná překvapení</em></h2>
           <p class="section-lead">Ceny pronájmu se pohybují v tomto rozmezí. Konkrétní cenovou nabídku vám rádi obratem zpracujeme – stačí poslat poptávku s termínem a představou o akci.</p>
         </div>
-        <a class="btn btn--secondary section-head__link" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka pronájmu Atelieru Mentolka')}`}>
+        <a class="btn btn--secondary section-head__link" href={inquiryHref()}>
           Nezávazně poptat <Icon name="arrow-right" size={17} />
         </a>
       </div>
@@ -156,8 +160,8 @@ const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSc
                 <li><Icon name="check" size={16} strokeWidth={2.4} /> Nápojový balíček: káva, čaj a voda</li>
                 <li><Icon name="check" size={16} strokeWidth={2.4} /> Wi-Fi, TV 163 cm, kuchyňka a bar</li>
               </ul>
-              <a class="btn btn--primary btn--block" href={SITE.reservanto} target="_blank" rel="noopener">
-                Poptat termín <Icon name="arrow-up-right" size={17} />
+              <a class="btn btn--primary btn--block" href={inquiryHref(plan.name)}>
+                <Icon name="mail" size={17} /> Poptat termín
               </a>
             </article>
           ))
