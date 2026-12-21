@@ -8,7 +8,7 @@ Tento soubor je primární „paměť projektu“ pro vývojáře, správce obsa
 > `AGENTS.md` = detailní manuál, rozhodnutí, zkušenosti, runbooky a checklisty.
 > Při změně postupů udržuj oba soubory v souladu.
 
-Poslední aktualizace: **21. 12. 2026** (verze webu 2.0.0, stav: kompletně přestavěno a odladěno lokálně, připraveno k nasazení na GitHub Pages).
+Poslední aktualizace: **21. 12. 2026** (verze webu 2.0.0, stav: kód v repozitáři na GitHubu, GitHub Pages zapnuté a první deploy proběhl; čeká se na změnu DNS z původního Google Sites na GitHub Pages).
 
 ---
 
@@ -27,7 +27,7 @@ Poslední aktualizace: **21. 12. 2026** (verze webu 2.0.0, stav: kompletně pře
 | Rezervační systém prostoru | https://booking.reservanto.cz/Modal/?id=18857 |
 | Původní web | Google Sites na www.ateliermentolka.cz (stejná domény), zdroj textů, fotek a plakátů |
 | Nový web | Astro 7.5.2, statický výstup, cíl GitHub Pages + vlastní doména `www.ateliermentolka.cz` |
-| Repozitář | lokálně zatím není inicializovaný Git; připraven `.github/workflows/deploy.yml` |
+| Repozitář | https://github.com/Staticke-weby/AtelierMentolka.cz.git – lokálně inicializovaný Git, remote `origin`, branch `main`; GitHub Pages zapnuté (workflow), vlastní doména `www.ateliermentolka.cz` nastavena |
 | Jazyk | čeština (jednojazyčný web, `lang="cs"`, `inLanguage: cs-CZ`) |
 
 **Kontaktní a odkazová data jsou centralizovaná v `src/lib/site.ts` (konstanta `SITE`).** Při změně telefonu, e-mailu, WhatsApp odkazu, Reservanto odkazu, adresy nebo Facebooku ji měň primárně tam – používá se v hlavičce, patičce, kontaktech, e-mailech, JSON-LD i CTA.
@@ -822,10 +822,10 @@ Poznámky k auditu:
 
 ### 10.2 První nasazení – runbook
 
-1. Vytvořit GitHub repozitář (veřejný nebo soukromý s Pages podle tarifu) a v projektu inicializovat git, přidat remote, commitnout a pushnout do `main` (bez `node_modules`, `dist`, `.astro`, `_src` – `.gitignore` to řeší).
-2. V repozitáři **Settings → Pages → Build and deployment → Source = GitHub Actions**.
-3. Push do `main` spustí workflow; počkat na zelený běh (Actions).
-4. **DNS u domény `ateliermentolka.cz`:**
+1. Vytvořit GitHub repozitář (veřejný nebo soukromý s Pages podle tarifu) a v projektu inicializovat git, přidat remote, commitnout a pushnout do `main` (bez `node_modules`, `dist`, `.astro`, `_src` – `.gitignore` to řeší). *(Hotovo 21. 12. 2026: `https://github.com/Staticke-weby/AtelierMentolka.cz.git`, branch `main`, commit `e54e49e`.)*
+2. V repozitáři **Settings → Pages → Build and deployment → Source = GitHub Actions**. *(Hotovo 21. 12. 2026 přes API: `build_type=workflow`, custom domain `www.ateliermentolka.cz`; první deploy proběhl úspěšně.)*
+3. Push do `main` spustí workflow; počkat na zelený běh (Actions). *(Ověřeno 21. 12. 2026: build i deploy zelené.)*
+4. **DNS u domény `ateliermentolka.cz`** *(stav 21. 12. 2026: `www` stále CNAME na `ghs.googlehosted.com` – původní Google Sites; po změně DNS níže GitHub ověří doménu a vystaví certifikát, pak zapnout **Enforce HTTPS**)*:
    - `www` → `CNAME` záznam na `uzivatel.github.io`,
    - apex doména → `A` záznamy na GitHub Pages IP (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) nebo `ALIAS`/`ANAME`,
    - v GitHub Pages nastavit Custom domain `www.ateliermentolka.cz` (CNAME soubor v `public/CNAME` to potvrzuje) a zapnout **Enforce HTTPS**.

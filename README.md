@@ -174,7 +174,7 @@ Po každé změně spusťte `npm run build` – proběhne validace obsahu, `astr
 
 ## GitHub Pages – nasazení
 
-1. Vytvořte repozitář na GitHubu a nahraďte `origin` (např. `git remote add origin git@github.com:uzivatel/atelier-mentolka.git`).
+1. Repozitář je na GitHubu: `https://github.com/Staticke-weby/AtelierMentolka.cz.git` (lokálně `origin`, branch `main`). Při změně repozitáře nahraďte `origin` (`git remote set-url origin …`).
 2. Pushněte do větve `main`.
 3. V repozitáři: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 4. Workflow `.github/workflows/deploy.yml` web automaticky sestaví a nasadí. Pro vlastní doménu `www.ateliermentolka.cz` je v `public/CNAME`; na DNS nastavte `CNAME www → uzivatel.github.io` (a případně A záznamy pro doménu bez www).
