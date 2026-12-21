@@ -10,10 +10,13 @@ keywords:
   - "korálkové Vánoce"
   - "malované vánoční baňky"
   - "lapač slunce kurz"
+  - "valentýnský lapač slunce"
   - "svítící vesnička ve skle"
   - "jaro ve skle"
   - "svítící 3D obraz"
   - "korálky a sklo Slaný"
+series:
+  - "lapac-slunce"
 archiveKeywords:
   - "korálk"
   - "skl"
@@ -57,7 +60,7 @@ Kurzy vedou zkušené lektorky, které vám ukážou, jak s korálky a sklem pra
 
 - **Korálkovou hvězdu** ze skleněných korálků a křišťálů – zimní i vánoční varianta.
 - **Malované vánoční baňky** tečkovanou technikou nebo sadu ozdob z českého skla.
-- **Lapač slunce** – jarní, letní i tulipánkový variant.
+- **Lapač slunce** – jarní, letní, tulipánkový i valentýnský variant.
 - **Jaro ve skle** – jarní dekorace ukrytá ve skle.
 - **Svítící vesničku ve skle** nebo **svítící 3D obraz** s vlastní tématikou.
 

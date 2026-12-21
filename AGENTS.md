@@ -47,7 +47,7 @@ Toto jsou dohody a preference klienta. Jsou nadřazené estetickým experimentů
 - E-mailová rezervace posílá lektorce **oficiální `title`** v předmětu i těle.
 - Původní pole `shortTitle` bylo zrušeno a nahrazeno `headline`; nikde už se nepoužívá.
 
-Aktuální dvojice (stav 19. 12. 2026):
+Aktuální dvojice (stav 21. 12. 2026):
 
 | Slug (`src/content/events/`) = `{series}-{YYYY-MM-DD}-{HHmm}` | Oficiální `title` (z plakátu) | Náš `headline` |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ Aktuální dvojice (stav 19. 12. 2026):
 | `vanocni-koule-s-domkem-2026-12-19-1300` | Vánoční zdobená koule s domečkem a českými broušenými korálky | Vánoční koule s domečkem |
 | `liceni-a-pece-o-plet-2027-01-16-1300` | Kurz líčení a péče o pleť pro ženy | Líčení a péče o pleť pro ženy |
 | `macrame-sova-2027-01-23-0900` | Workshop macramé sova s ovčím rounem | Macramé sova s ovčím rounem |
+| `lapac-slunce-2027-02-13-1330` | Workshop Lapač slunce s vitrážovým ptáčkem a Swarovski korálky | Valentýnský lapač slunce s vitrážovým ptáčkem |
 | `zazitkova-mozaika-2027-02-20-0900` | Zážitková mozaika s Gabrielou Gabčik Beranovou | Zážitková mozaika z obkladaček – únor |
 | `kaligrafie-2027-02-25-1700` | Kurz kaligrafie pro začátečníky – na papír a dřevo | Kaligrafie a krasopis pro začátečníky |
 | `zdobeni-dortu-2027-02-27-1400` | Zdobení dortů | Workshop zdobení dortů pro začátečníky |
@@ -190,7 +191,7 @@ OG obrázek               = /images/og/{slug}.jpg
 | Fonty | Vlastní `@font-face` v `src/styles/fonts.css` + WOFF2 v `public/fonts/` (Fraunces Variable full + italic, Manrope Variable; latin + latin-ext, OFL licence) | Self-hosted bez balíčků, žádné externí požadavky, česká diakritika |
 | Ikony | Vlastní `Icon.astro` (inline SVG, stroke 1.8) | Žádná icon knihovna, jen použité ikony |
 | Sitemap | Vlastní `scripts/generate-sitemap.mjs` | Po `astro build` projde `dist/`, vynechá 404/redirecty a zapíše `dist/sitemap.xml` (seznam všech indexovatelných URL) – bez balíčku |
-| Kontrola | Vlastní `scripts/validate-events.mjs` | `npm run build` = `validate-events.mjs && astro build && generate-sitemap.mjs`; validátor hlídá 10 kurzů, archiv/obrazy, témata (`topics`) i lokality (`locations`) |
+| Kontrola | Vlastní `scripts/validate-events.mjs` | `npm run build` = `validate-events.mjs && astro build && generate-sitemap.mjs`; validátor hlídá 11 kurzů, archiv/obrazy, témata (`topics`) i lokality (`locations`) |
 | Interaktivita | Drobné `<script>` v komponentách + `src/scripts/main.ts` + sdílený `src/scripts/lightbox.ts` | Bez frameworku; jen menu, filtry, lightbox (jednou pro galerie, archiv i články), auto-archivace, reveal animace, uzávěrka rezervací a ročníkový fallback |
 | Testování | Manuální + dočasný Playwright audit (Chrome) | V repozitáři není testovací framework; viz § 9 |
 
@@ -235,8 +236,8 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
 │     ├─ atelier-hlavni.webp, atelier-bar.webp, terasa.webp, rodina.webp
 │     ├─ logo-mentolka.svg       # oficiální SVG logo (oříznutý viewBox, viz § 6.4)
 │     ├─ logo-okrouhle.png       # kulaté logo (hero pečeť, JSON-LD logo)
-│     ├─ kurzy/                  # 10 plakátů aktuálních kurzů (WebP)
-│     ├─ og/                     # 11 OG obrázků: default.jpg + 10 kurzů (JPG 900 px)
+│     ├─ kurzy/                  # 11 plakátů aktuálních kurzů (WebP)
+│     ├─ og/                     # 12 OG obrázků: default.jpg + 11 kurzů (JPG 900 px)
 │     ├─ galerie/                # 12 fotek pronájmu (WebP, max 1400 px)
 │     ├─ oslavy/                 # 10 fotek z dětských oslav
 │     ├─ obrazy/                 # 3 obrazy k prodeji
@@ -246,7 +247,7 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
 └─ src/
    ├─ content.config.ts          # schémata kolekcí events, categories, paintings, pages, topics, locations
    ├─ content/
-   │  ├─ events/*.md             # 10 kurzů
+   │  ├─ events/*.md             # 11 kurzů
    │  ├─ pages/*.md              # 14 stránek (home, pronajem, oslavy, whatsapp, obrazy,
    │  │                          #   kurzy, okoli, o-nas, kontakt, napsali-o-nas, spolupracujeme,
    │  │                          #   probehlo, storno, gdpr)
@@ -345,7 +346,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 
 Při přejmenování libovolné stránky nebo event slugu (např. přesun termínu) přidej přesměrování sem. Cesty jsou root-relative (`/…`), protože web běží na vlastní doméně v rootu.
 
-Build: **60 stránek** (59 URL v sitemapě + 404) + 24 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů + `/rezervace/` na Reservanto).
+Build: **61 stránek** (60 URL v sitemapě + 404) + 24 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů + `/rezervace/` na Reservanto).
 
 ---
 
@@ -683,7 +684,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 ### 8.1 Co bylo převzato ze starého Google Sites
 
 - Texty všech stránek (O nás, Pronájem, Oslavy, Obrazy, Kontakt, Napsali o nás, Spolupracujeme, Rezervace, Storno, GDPR), převedené do Markdownu; stylisticky upravené, ale věcně věrné.
-- Kurzy: původní homepage měla kurzy jen jako obrázky-plakáty s texty „Rezervace na e-mail…“; nově jsou z nich strukturované akce (10 kurzů) s přepsanými texty (viz § 8.2).
+- Kurzy: původní homepage měla kurzy jen jako obrázky-plakáty s texty „Rezervace na e-mail…“; nově jsou z nich strukturované akce (11 kurzů) s přepsanými texty (viz § 8.2).
 - Fotky: z původních stránek (galerie pronájmu, oslavy, obrazy, interiér/terasa/rodina) + všechny plakáty z archivů `proběhlo/akce-v-mentolce-2022…2026`.
 - Odkazy: FB, Reservanto, externí partneři, doplňkový program oslav (původní Google kontaktní formulář se již nepoužívá – nahrazen předvyplněným `mailto:`).
 
@@ -718,8 +719,8 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 | Složka | Počet | Obsah / použití |
 | --- | --- | --- |
 | `public/images/` | 4 WebP + 1 SVG + 1 PNG | `atelier-hlavni` (hero, OG default, venue mini), `atelier-bar` (home koláž, o-nás galerie), `terasa` (home koláž, o-nás), `rodina` (home story, o-nás hero), `logo-mentolka.svg` (hlavička/patička), `logo-okrouhle.png` (pečeť, JSON-LD logo) |
-| `public/images/kurzy/` | 10 | plakáty aktuálních kurzů (viz názvy slugů) |
-| `public/images/og/` | 11 | `default.jpg` + 10 OG JPG kurzů |
+| `public/images/kurzy/` | 11 | plakáty aktuálních kurzů (viz názvy slugů) |
+| `public/images/og/` | 12 | `default.jpg` + 11 OG JPG kurzů |
 | `public/images/galerie/` | 12 | `01` hlavní sál, `05` prostorný sál, `02` koutek s dětskou kuchyňkou, `07` zimní zahrada, `03` prostřený stůl, `04` dětský koutek, `06` pohled k baru, `08` džbány, `09` zahrada, `10` tulipány a káva, `11` interiér při svíčkách, `12` exteriér |
 | `public/images/oslavy/` | 10 | mermaid párty (01–05), vesmírná párty (06–10); použití v hero, tématech, galerii |
 | `public/images/obrazy/` | 3 | `andel-slunce.webp`, `andel-poznani.webp`, `pampelisy.webp` |
@@ -736,7 +737,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 
 ### 9.1 Co dělat vždy po změně
 
-1. `npm run validate` (validace kurzů, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (60 stránek, 59 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
+1. `npm run validate` (validace kurzů, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (61 stránek, 60 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
 2. `npm run preview` a ruční kontrola na `http://127.0.0.1:4321`:
    - desktop 1440×900 i mobil 390×844 (DevTools nebo Playwright),
    - žádné vodorovné scrollování na mobilu,
@@ -846,7 +847,7 @@ Poznámky k auditu:
 ### 10.4 Údržba závislostí
 
 - **Přímé závislosti: pouze `astro` (`package.json` → `dependencies`).** Fonty jsou WOFF2 v `public/fonts/` (+ `src/styles/fonts.css`, OFL), sitemapa vlastní `scripts/generate-sitemap.mjs`, validace vlastní `scripts/validate-events.mjs`, OG rozměry vlastní `src/lib/imageMeta.ts`, ročníky vlastní helpery v `site.ts`, obrázky ruční WebP/JPG. Nepřidávej balíčky na drobnosti (`@fontsource-variable`, `@astrojs/sitemap`, `@astrojs/check`, `typescript`, …) – nejdřív zvaž vlastní řešení v `scripts/` nebo `src/lib/`.
-- `npm outdated` / `npm update` dělat vědomě; vždy po upgradu `npm ci` + `npm run build` + audit. Astro je v `^7.5.2`; větší upgrady (Astro 8+) mohou změnit content API (`z`, `glob`, `render`) – projít changelog, otestovat build a všech 10 detailů + archiv + filtry.
+- `npm outdated` / `npm update` dělat vědomě; vždy po upgradu `npm ci` + `npm run build` + audit. Astro je v `^7.5.2`; větší upgrady (Astro 8+) mohou změnit content API (`z`, `glob`, `render`) – projít changelog, otestovat build a všech 11 detailů + archiv + filtry.
 - `sharp` je jen volitelná transitivní závislost Astro (pro `astro:assets`); web ji nepoužívá (obrázky jsou ruční WebP/JPG) a neřeší se vlastním balíčkem. **Zkušenost (21. 12. 2026):** lokálně lze z `node_modules` smazat `sharp`, `@img`, `@emnapi`, `@tybys`, `tslib` a `semver` (~31 MB; `npm ls --depth=0` pak hlásí jen `astro@7.5.2`) – build i dev server fungují. `npm ci` / `npm install` je ale vrátí, protože Astro má `sharp` v `optionalDependencies` a npm tahá i wasm/optional balíčky (`@img/sharp-wasm32`, `@emnapi/*`…), které `npm ls` označuje jako extraneous; `npm prune` je neodstraní. **Nepoužívat `npm ci --omit=optional`** – chybí nativní bindingy (`rolldown` apod.) a build spadne. Aktuální stav po úklidu: `node_modules` ~124,5 MB, `npm ls --depth=0` jen `astro@7.5.2`; po čistém `npm ci` ~155,7 MB. `shiki`/`prismjs` (zvýrazňování kódu) a `zod` jsou pevné transitivní závislosti Astro – web kódové bloky nemá, ale individuálně je odebrat nelze.
 - `playwright-core` **nepatří** do závislostí; pro dočasný audit instaluj `npm install --no-save playwright-core` a po skončení `npm prune`.
 - **Astro telemetrie je vypnutá:** lokálně přes `npx astro telemetry disable` (globální config `%APPDATA%\astro\Config\config.json` → `telemetry.enabled: false`) a v GitHub Actions je v `.github/workflows/deploy.yml` nastaveno `ASTRO_TELEMETRY_DISABLED: '1'`. Web sám Astro telemetrii neposílá – měří jen GA4 + Umami (viz § 10.5).
@@ -865,7 +866,7 @@ Poznámky k auditu:
 | --- | --- | --- | --- |
 | D1 | **Astro 7 staticky, bez CMS a JS frameworku** | Rychlost, jednoduchost, nulové náklady na hosting (GitHub Pages), obsah v Gitu, dlouhodobá udržovatelnost malým týmem | Obsah se mění v Markdownu, build nutný pro publikaci; žádné online formuláře/platby na webu |
 | D2 | **Nové ASCII URL bez diakritiky + redirecty ze starých** | Čistší SEO, stabilní odkazy, zachování starých indexovaných URL | 13 statických redirectů v `astro.config.mjs`; staré URL s diakritikou zůstávají funkční přes meta refresh |
-| D3 | **Kurzy jako kolekce `events` (1 md = 1 termín), 3 témata** | Kurzy byly na starém webu jen obrázky; potřebovali jsme strukturovaná data, vlastní URL, JSON-LD a archiv | 10 detailů + 3 rozcestníky; nový termín = nový md soubor, staré termíny zůstávají |
+| D3 | **Kurzy jako kolekce `events` (1 md = 1 termín), 3 témata** | Kurzy byly na starém webu jen obrázky; potřebovali jsme strukturovaná data, vlastní URL, JSON-LD a archiv | 11 detailů + 3 rozcestníky; nový termín = nový md soubor, staré termíny zůstávají |
 | D4 | **Dvojí název `title` (oficiální) + `headline` (náš)** | Klient chce respektovat názvy dohodnuté s lektory, ale zároveň mít hezké krátké názvy pro karty a SEO | Detail zobrazuje oba; e-mail a JSON-LD `name` používají oficiální, `alternateName` náš; `shortTitle` zrušen |
 | D5 | **Povinný časový fond v `timeLabel`** | Akce se liší délkou (2 h až 2 dny); návštěvník musí hned vědět, kolik hodin to zabere | `timeLabel` obsahuje čas + hodiny, `duration` slovní rozsah; zobrazení na kartách, v detailu, rezervaci, mailu i hero kartičce |
 | D6 | **Celý plakát vždy viditelný** | Plakáty jsou oficiální pozvánky s klíčovými informacemi; klient výslovně odmítl ořez i překryvy | `object-fit: contain`, bez overlay badge, bez hover zoomu; štítky stavu v meta řádku; archiv bez overlay „Zvětšit“; lightbox řeší zvětšení |

@@ -188,7 +188,7 @@ Workflow běží také 3× denně (03:00, 11:00 a 21:00 UTC), takže se automati
 
 ```bash
 npm run validate  # validace kurzů, témat a lokalit
-npm run build     # 60 stránek (59 v sitemapě + 404) + vlastní sitemapa + 24 redirectů
+npm run build     # 61 stránek (60 v sitemapě + 404) + vlastní sitemapa + 24 redirectů
 npm run preview   # ruční kontrola
 ```
 
