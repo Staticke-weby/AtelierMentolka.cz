@@ -123,7 +123,15 @@ const schema = [
               </div>
               <div class="event-meta__item">
                 <dt><Icon name="wallet" size={19} /></dt>
-                <dd><small>Cena</small><strong>{derived.priceText}</strong><span>{d.priceFrom ? 'podle zvolené varianty' : d.soldOut ? 'obsazeno' : '\u00A0'}</span></dd>
+                <dd>
+                  <small>Cena</small>
+                  <strong>{derived.priceText}</strong>
+                  {d.soldOut ? (
+                    <span class="event-meta__status">Obsazeno</span>
+                  ) : (
+                    <span>{d.priceFrom ? 'podle zvolené varianty' : '\u00A0'}</span>
+                  )}
+                </dd>
               </div>
               <div class="event-meta__item">
                 <dt><Icon name="user" size={19} /></dt>
