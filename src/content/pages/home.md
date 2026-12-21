@@ -10,7 +10,6 @@ data:
     lead: "Atelier Mentolka je světlý prostor plný mentolové pohody, kde se potkávají kreativní kurzy, workshopy, dětské oslavy i vaše vlastní akce. Přijďte tvořit, slavit nebo si prostě jen odpočinout."
     image: "/images/atelier-hlavni.webp"
     imageAlt: "Světlý interiér Atelieru Mentolka s mentolovými židlemi, dlouhým stolem a barem"
-    imageCaption: "Atelier Mentolka · Tuřany u Slaného"
   stats:
     - value: "auto"
       label: "aktuálně vypsaných kurzů a workshopů"

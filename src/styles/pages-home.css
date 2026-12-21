@@ -177,25 +177,6 @@
   object-position: 56% 50%;
 }
 
-.home-hero__caption {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-  max-width: calc(100% - 120px);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.4);
-  font-size: 0.76rem;
-  font-weight: 720;
-  color: var(--teal-900);
-}
-
 .home-hero__seal {
   position: absolute;
   top: -18px;
