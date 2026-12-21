@@ -826,7 +826,7 @@ Poznámky k auditu:
 2. V repozitáři **Settings → Pages → Build and deployment → Source = GitHub Actions**. *(Hotovo 21. 12. 2026 přes API: `build_type=workflow`, custom domain `www.ateliermentolka.cz`; první deploy proběhl úspěšně.)*
 3. Push do `main` spustí workflow; počkat na zelený běh (Actions). *(Ověřeno 21. 12. 2026: build i deploy zelené.)*
 4. **DNS u domény `ateliermentolka.cz`** *(stav 21. 12. 2026: `www` stále CNAME na `ghs.googlehosted.com` – původní Google Sites; po změně DNS níže GitHub ověří doménu a vystaví certifikát, pak zapnout **Enforce HTTPS**)*:
-   - `www` → `CNAME` záznam na `uzivatel.github.io`,
+   - `www` → `CNAME` záznam na `staticke-weby.github.io` (u projektových stránek `uzivatel.github.io`),
    - apex doména → `A` záznamy na GitHub Pages IP (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) nebo `ALIAS`/`ANAME`,
    - v GitHub Pages nastavit Custom domain `www.ateliermentolka.cz` (CNAME soubor v `public/CNAME` to potvrzuje) a zapnout **Enforce HTTPS**.
 5. Ověřit: homepage, `/kurzy/`, detail kurzu, `/whatsapp/`, staré URL redirecty, `sitemap.xml`, `robots.txt`.
