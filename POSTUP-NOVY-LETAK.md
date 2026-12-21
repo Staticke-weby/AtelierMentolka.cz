@@ -158,7 +158,7 @@ Případně otevřít `npm run preview` a zkontrolovat desktop 1440×900 i mobil
 
 - **Dva termíny stejného kurzu (i stejný den):** dva `.md` soubory, dva slugy, dva plakáty, dva OG obrázky; klidně stejný `headline` nebo rozlišit „dopolední/odpolední“ / měsícem.
 - **Změna již zveřejněného kurzu (přesun data/času):** přejmenovat `.md` i oba obrázky na nový slug, změnit `date`, `end`, `dateLabel`, `timeLabel`, `duration`, zkontrolovat `bookingDeadline` a texty v Markdownu, přidat redirect staré URL v `astro.config.mjs`.
-- **Vyprodáno:** `soldOut: true` – štítek „Vyprodáno“, booking box nabídne WhatsApp a další kurzy.
+- **Obsazeno:** `soldOut: true` – štítek „Obsazeno“, booking box nabídne WhatsApp a další kurzy.
 - **Zrušení kurzu:** nemá automatický stav; dohodnout s klientem (skrýt/přesunout, případně doplnit do `title`/`notes` informaci o zrušení).
 - **Kurz s e-mailem lektorky:** `bookingEmail` musí být viditelný v hero i v rezervačním boxu; předvyplněný mail se generuje přes `mailtoForEvent` v `src/lib/site.ts` (obsahuje oficiální název, datum, čas, místo a pole pro jméno/telefon/poznámku).
 - **Kurz s cenou na webu lektorky (bez ceny na plakátu):** `price` vynechat, `priceLabel: "Cena na webu lektorky"`; odkaz na web lektorky dát do `bookingUrl`/`bookingLabel`.

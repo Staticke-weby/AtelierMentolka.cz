@@ -123,7 +123,7 @@ const schema = [
               </div>
               <div class="event-meta__item">
                 <dt><Icon name="wallet" size={19} /></dt>
-                <dd><small>Cena</small><strong>{derived.priceText}</strong><span>{d.priceFrom ? 'podle zvolené varianty' : d.soldOut ? 'vyprodáno' : '\u00A0'}</span></dd>
+                <dd><small>Cena</small><strong>{derived.priceText}</strong><span>{d.priceFrom ? 'podle zvolené varianty' : d.soldOut ? 'obsazeno' : '\u00A0'}</span></dd>
               </div>
               <div class="event-meta__item">
                 <dt><Icon name="user" size={19} /></dt>
@@ -310,7 +310,7 @@ const schema = [
                 </>
               ) : status === 'soldout' ? (
                 <>
-                  <p class="booking-box__kicker"><Icon name="info" size={16} /> Vyprodáno</p>
+                  <p class="booking-box__kicker"><Icon name="info" size={16} /> Obsazeno</p>
                   <h2 class="booking-box__title">Tento termín je plně obsazený</h2>
                   <p class="booking-box__text">Přidejte se na WhatsApp nebo nám napište – dáme vám vědět, pokud se uvolní místo nebo vypíšeme další termín.</p>
                   <a class="btn btn--wa btn--lg btn--block" href={SITE.whatsapp} target="_blank" rel="noopener nofollow"><Icon name="whatsapp" size={20} /> Hlídat nový termín</a>

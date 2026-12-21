@@ -80,7 +80,7 @@ Pozn.: obě mozaiky mají na plakátu stejný oficiální název (liší se term
 
 - Nikde nesmí být plakát oříznutý (`object-fit: cover` na plakátu je zakázané), nesmí být překrytý štítkem, gradientem, rámečkem přes obsah ani hover zoomem.
 - Karty kurzů: `.event-card__media { aspect-ratio: 0.704; background: #f3f0e9 }`, obrázek `width/height: 100%; object-fit: contain`. Všechny současné plakáty mají poměr cca 0.704 (A4).
-- Štíty „Rezervace otevřena / Rezervace uzavřeny / Dnes / Proběhlo / Vyprodáno“ jsou v `.event-card__meta` **pod plakátem**, ne na něm. Štítek „Připravujeme“ u vypsaného kurzu nepoužíváme (viz § 2.8). Vedle data/času je v meta řádku i chip „Rezervace do {datum}“ (`.event-card__deadline`), pokud má kurz vyplněnou uzávěrku (`bookingDeadline`).
+- Štíty „Rezervace otevřena / Rezervace uzavřeny / Dnes / Proběhlo / Obsazeno“ jsou v `.event-card__meta` **pod plakátem**, ne na něm. Štítek „Připravujeme“ u vypsaného kurzu nepoužíváme (viz § 2.8). Vedle data/času je v meta řádku i chip „Rezervace do {datum}“ (`.event-card__deadline`), pokud má kurz vyplněnou uzávěrku (`bookingDeadline`).
 - Archiv `/probehlo/`: obrázky `width: 100%; height: auto`, bez overlay štítku „Zvětšit“, bez scale na hoveru. Zvětšení řeší lightbox (`<dialog>`).
 - Detail kurzu: plakát v hero je `width: 100%; height: auto`, bez ořezávajícího borderu a s malým zaoblením 20 px (na mobilu 16 px).
 - Náhledy v `EventRow` (proběhlé kurzy): `aspect-ratio: 0.704`, `object-fit: contain`.
@@ -123,7 +123,7 @@ Pozn.: obě mozaiky mají na plakátu stejný oficiální název (liší se term
 ### 2.8 Vypsaný kurz = rezervace a platba (žádné „Připravujeme“)
 
 - Kurz, který je **vypsaný s termínem a plakátem**, je vždy v prodeji a musí návštěvníka ihned vést k rezervaci a zaplacení místa. **Nepoužíváme u něj štítek „Připravujeme“.**
-- Výchozí štítek vypsaného kurzu (`eventBadgeLabel`) je **„Rezervace otevřena“**; výjimky: `Dnes` (koná se dnes), `Proběhlo` (po `end`), `Vyprodáno` (`soldOut: true`).
+- Výchozí štítek vypsaného kurzu (`eventBadgeLabel`) je **„Rezervace otevřena“**; výjimky: `Dnes` (koná se dnes), `Proběhlo` (po `end`), `Obsazeno` (`soldOut: true`).
 - CTA na kartě kurzu (`EventCard`) je vždy **„Detail“** – karta v přehledech odkazuje na detail kurzu (rezervace probíhá až na detailu); platí pro `upcoming`, `today`, `closed`, `past` i `soldout`.
 - V rezervačním boxu detailu je vždy zvýrazněná informace: **„Rezervace místa = zaplacení kurzovného. Místo vám držíme až po obdržení platby.“** (`booking-box__payment`).
 - **Rezervaci místa u nás dělá zaplacení kurzovného.** Bez platby není místo držené. Konkrétní způsob platby (e-mail lektorce, web lektorky, Reservanto) je vždy v detailu kurzu / `bookingNote`.
@@ -398,7 +398,7 @@ sortOrder: 4                              # volitelné, řazení při stejném d
 ## Volný Markdown text
 ```
 
-#### Stavy akcí (Rezervace otevřena / Rezervace uzavřeny / Dnes / Proběhlo / Vyprodáno)
+#### Stavy akcí (Rezervace otevřena / Rezervace uzavřeny / Dnes / Proběhlo / Obsazeno)
 
 - `getEventStatus(event, now?)` v `src/lib/site.ts` (bez `now` používá `getNow()` – v buildu fixní čas buildu, v dev serveru aktuální čas):
   1. `soldOut === true` → `soldout`,
@@ -406,7 +406,7 @@ sortOrder: 4                              # volitelné, řazení při stejném d
   3. `date` je stejný kalendářní den v Europe/Prague jako `now` → `today`,
   4. jinak `upcoming`.
 - `getEventBadgeState(event)` = `getEventStatus` + `closed`: pokud je stav `upcoming` a `bookingDeadline < now` → **`closed`** (kurz ještě nezačal, ale rezervace už nejsou). `isBookingClosed(event)` kontroluje jen uzávěrku, `isEventBookable(event)` = `(upcoming || today) && !isBookingClosed`. `today` má přednost před `closed` (badge zůstane „Dnes“, ale rezervovat už nejde). Všechny tyto helpery i `EventCard`/`EventRow`/detail sdílejí `getEventDerived(event)` (v buildu se pro každou akci spočítá jednou).
-- Label (`eventBadgeLabel`): `upcoming` → **„Rezervace otevřena“**, `closed` → **„Rezervace uzavřeny“**, `today` → „Dnes“, `past` → „Proběhlo“, `soldout` → „Vyprodáno“. Stav „Připravujeme“ u vypsaného kurzu neexistuje (viz § 2.8).
+- Label (`eventBadgeLabel`): `upcoming` → **„Rezervace otevřena“**, `closed` → **„Rezervace uzavřeny“**, `today` → „Dnes“, `past` → „Proběhlo“, `soldout` → „Obsazeno“ (interní stav `soldout` a pole `soldOut` zůstávají; JSON-LD `availability` je `SoldOut`). Stav „Připravujeme“ u vypsaného kurzu neexistuje (viz § 2.8).
 - Detail kurzu (`!isPast && status !== 'soldout'`) obsahuje `.booking-box__payment`: „Rezervace místa = zaplacení kurzovného. Místo vám držíme až po obdržení platby.“ (jen dokud je `isBookable`; po uzávěrce ho nahradí `.booking-box--closed` s hláškou „Uzávěrka přihlášek už proběhla“).
 - Deadline (`bookingDeadline`) nese karta jako `data-booking-deadline` (timestamp) a `main.ts` po jeho uplynutí okamžitě přepne štítek na „Rezervace uzavřeny“ (`event-card__badge--closed`), skryje `[data-card-deadline]`, změní CTA label na „Detail“ a `aria-label`; počet karet ani filtr se nemění (kurz zůstává v nabídce).
 - **Stav se počítá při buildu a zálohuje na klientovi.** Web je statický, proto fungují dvě vrstvy:
@@ -439,12 +439,12 @@ sortOrder: 4                              # volitelné, řazení při stejném d
 - Pokud přesouváš již zveřejněný termín: přejmenuj `.md` i oba obrázky na nový slug a přidej redirect staré URL → nové do `astro.config.mjs`.
 - Validátor zkontroluje shodu slugu, data, času, popisků a obrázků; detaily viz § 2.10.
 
-#### Zrušení / vyprodání / změna termínu
+#### Zrušení / obsazení / změna termínu
 
-- **Vyprodáno:** `soldOut: true` (zobrazí štítek Vyprodáno, booking box nabídne WhatsApp a jiné kurzy).
+- **Obsazeno:** `soldOut: true` (zobrazí štítek Obsazeno, booking box nabídne WhatsApp a jiné kurzy).
 - **Změna termínu:** uprav `date`, `end`, `dateLabel`, `timeLabel` (a `duration`); zkontroluj `bookingDeadline` i `bookingNote` a texty v Markdownu, které datum zmiňují.
 - **Uzávěrka rezervací:** nastav/uprav `bookingDeadline` (typicky `T23:59:59+01:00`, před `date`); po jeho uplynutí se kurz sám přepne na „Rezervace uzavřeny“ (karty hned klientsky, detail/JSON-LD při nejbližším buildu).
-- **Zrušení kurzu:** není automatický stav „Zrušeno“; nejjednodušší je dohodnout se s klientem – buď kurz skrýt/přesunout (`soldOut` nedoporučujeme, to znamená vyprodáno), nebo přidat do `title`/`notes` informaci o zrušení a upravit CTA. Pro budoucí rozšíření zvážit stav `cancelled` (schema `EventCancelled`).
+- **Zrušení kurzu:** není automatický stav „Zrušeno“; nejjednodušší je dohodnout se s klientem – buď kurz skrýt/přesunout (`soldOut` nedoporučujeme, to znamená obsazeno), nebo přidat do `title`/`notes` informaci o zrušení a upravit CTA. Pro budoucí rozšíření zvážit stav `cancelled` (schema `EventCancelled`).
 - **Cena / varianty:** `price`, `priceFrom`, `priceLabel`; varianty (barvy, 1/2 dny) patří do `notes`/`priceLabel`.
 
 ### 4.2 Kolekce `pages` (`src/content/pages/*.md`)
@@ -569,7 +569,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 
 - `Header.astro`: announcement lišta (zavíratelná, `sessionStorage`), sticky hlavička, logo `/images/logo-mentolka.svg`, desktop nav s dropdownem „O atelieru“ (hover/focus/click), CTA WhatsApp + Rezervovat, hamburger ≤1120 px, fullscreen mobilní menu, fixní mobilní lišta (WhatsApp + Kurzy) ≤900 px. Obsahuje vlastní `<script>` na scroll stav, dropdown, menu, zavření announcementu.
 - `Footer.astro`: tmavý footer, logo přebarvené na bílo přes CSS `filter: brightness(0) invert(1)`, sloupce Objevte / O atelieru / Kontakt (odkaz „Rezervace“ míří přímo na `SITE.reservanto`, `target="_blank" rel="noopener"`), sociální sítě, právní odkazy a odkaz na tvůrce webu „Tvorba webu: 123stranky.cz“ (`https://www.123stranky.cz/`, `target="_blank" rel="noopener"`).
-- `EventCard.astro`: karta kurzu – celý plakát (`aspect-ratio 0.704`, `contain`), v meta řádku štítek stavu (`Rezervace otevřena` / `Rezervace uzavřeny` / `Dnes` / `Proběhlo` / `Vyprodáno`) + datum + čas/hodiny + případně chip `Rezervace do {datum}` (`[data-card-deadline]`, jen když je `isBookable`), headline, excerpt, kategorie + lektorka, cena + CTA (`Detail` – vždy odkaz na detail kurzu). Pro klientskou archivaci a uzávěrku nese datové atributy: `data-event-card`, `data-event-end`, `data-booking-deadline`, `data-category`, `data-event-id`, `data-headline`, `data-href`, `data-poster`, `data-date-label`, `data-time-label`, `data-lecturer`, `data-category-label`, `data-category-color`, `data-price-short`, `data-reveal`; uvnitř `[data-card-badge]`, `[data-card-deadline]`, `[data-card-more]` a `[data-card-more-label]` pro klientské přepnutí.
+- `EventCard.astro`: karta kurzu – celý plakát (`aspect-ratio 0.704`, `contain`), v meta řádku štítek stavu (`Rezervace otevřena` / `Rezervace uzavřeny` / `Dnes` / `Proběhlo` / `Obsazeno`) + datum + čas/hodiny + případně chip `Rezervace do {datum}` (`[data-card-deadline]`, jen když je `isBookable`), headline, excerpt, kategorie + lektorka, cena + CTA (`Detail` – vždy odkaz na detail kurzu). Pro klientskou archivaci a uzávěrku nese datové atributy: `data-event-card`, `data-event-end`, `data-booking-deadline`, `data-category`, `data-event-id`, `data-headline`, `data-href`, `data-poster`, `data-date-label`, `data-time-label`, `data-lecturer`, `data-category-label`, `data-category-color`, `data-price-short`, `data-reveal`; uvnitř `[data-card-badge]`, `[data-card-deadline]`, `[data-card-more]` a `[data-card-more-label]` pro klientské přepnutí.
 - `EventRow.astro`: kompaktní řádek pro proběhlé/řazené akce; plakát `contain`, datum, tag, badge, headline, datum + čas, lektor, cena, odkaz.
 - `WhatsAppCta.astro`: tmavě zelený band s telefonním mockupem (čisté CSS), konfigurovatelný `title`, `accent`, `text`, `perks`, `compact`, `id`. Telefonní chat je ilustrativní (aria-hidden).
 - `Faq.astro`: `<details>`/`<summary>` akordeon s prvním otevřeným; `items: {q, a}[]`.
@@ -580,7 +580,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 
 ### 5.3 Klíčové CSS detaily
 
-- **Homepage** (`pages-home.css`): `.home-hero` (split, dekorativní kruhy, pečeť, `.home-hero__next` karta s nejbližším kurzem – nyní zobrazuje i časový fond), `.stats-strip`, `.events-home` (Kalendář akcí / Nejbližší kurzy a akce – hned nad sekcí „Co u nás zažijete“), `.pillars-grid` (4 karty bez čísel), `.space-preview` (koláž), `.parties-preview` (`.theme-card` aqua/mars bez čísel), `.story-preview`, `.press-preview`, `.final-cta`.
+- **Homepage** (`pages-home.css`): `.home-hero` (split, dekorativní kruhy, pečeť, `.home-hero__next` karta s nejbližším kurzem – nyní zobrazuje i časový fond; když je nejbližší kurz `soldOut: true`, v labelu je „· Obsazeno“), `.stats-strip`, `.events-home` (Kalendář akcí / Nejbližší kurzy a akce – hned nad sekcí „Co u nás zažijete“), `.pillars-grid` (4 karty bez čísel), `.space-preview` (koláž), `.parties-preview` (`.theme-card` aqua/mars bez čísel), `.story-preview`, `.press-preview`, `.final-cta`.
 - **Sekce** používají `.section` + `.section--cream|cream-2|mint|white|dark|tight`; nadpisy `.section-head` / `.section-head--center`, `.section-title`, `.section-lead`, `.eyebrow`.
 - **Event detail** (`pages-events.css`): `.event-hero__grid` (info + plakát), `.event-hero__official` (štítek s oficiálním názvem), `.event-hero__deadline` + `.event-hero__email` (uzávěrka a viditelný e-mail), `.event-meta` (4 dlaždice), `.event-layout` (obsah + sticky sidebar 360 px), `.booking-box` (+ `--past`, `--soldout`, `--closed`), `.booking-box__deadline` (žlutý pruh „Rezervace otevřeny do …“), `.booking-box__email`, `.event-learn`, `.event-info-grid`, `.event-share`, `.venue-mini`, `.event-status--closed`. Na ≤1020 px jde sidebar nad obsah (`order: -1`) – rezervační box je hned pod hero.
 - **Karty kurzů**: `.event-card__badge` je nyní statický chip v meta řádku (ne absolutní přes plakát); barvy `--today` žlutá, `--past` tmavá, `--soldout` červená, `--closed` clay/oranžová, výchozí teal. `.event-card__deadline` je samostatný chip v meta řádku vedle data/času (barva clay, `flex-wrap` ho na mobilu zalomí na další řádek).

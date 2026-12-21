@@ -59,6 +59,7 @@ poster: "/images/kurzy/liceni-a-pece-o-plet-2027-01-16-1300.webp"
 posterAlt: "Plakát kurzu Líčení a péče o pleť pro ženy s Hankou Řezáčovou – sobota 16. 1. 2027, 13:00–18:00, cena 1 700 Kč"
 ogImage: "/images/og/liceni-a-pece-o-plet-2027-01-16-1300.jpg"
 featured: true
+soldOut: true
 sortOrder: 5
 ---
 

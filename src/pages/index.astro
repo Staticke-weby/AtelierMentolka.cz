@@ -74,7 +74,7 @@ const schema = [
           nextEvent ? (
             <a class="home-hero__next" href={`/kurzy/${nextEvent.id}/`} data-home-next data-event-end={nextEvent.data.end.getTime()}>
               <span class="home-hero__next-label">
-                <span class="home-hero__next-dot" aria-hidden="true" /> Nejbližší kurz
+                <span class="home-hero__next-dot" aria-hidden="true" /> Nejbližší kurz{nextEvent.data.soldOut && ' · Obsazeno'}
               </span>
               <strong>{eventHeadline(nextEvent)}</strong>
               <span class="home-hero__next-date"><Icon name="calendar" size={14} /> {nextEvent.data.dateLabel}</span>

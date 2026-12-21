@@ -351,7 +351,7 @@ export function eventBadgeLabel(status: EventBadgeState): string {
     case 'past':
       return 'Proběhlo';
     case 'soldout':
-      return 'Vyprodáno';
+      return 'Obsazeno';
     case 'closed':
       return 'Rezervace uzavřeny';
     default:
