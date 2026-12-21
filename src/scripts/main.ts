@@ -187,3 +187,57 @@ if (Number.isFinite(buildYear) && Number.isFinite(currentPragueYear) && currentP
     }
   });
 }
+
+// ---------- Automatická kontrola nové verze webu ----------
+// Stránky jsou statické a prohlížeč si je může držet v cache. Při návratu na kartu,
+// fokusu a jednou za minutu ověříme /version.json; když je na serveru novější build,
+// stránku načteme znovu s cache-busting parametrem, takže se změny projeví bez tvrdého F5.
+const buildId = htmlEl.dataset.buildId;
+const UPDATE_RELOAD_KEY = 'mentolka-reloaded-for-build';
+let updateCheckRunning = false;
+
+function checkForNewBuild(): void {
+  if (!buildId || updateCheckRunning) return;
+  updateCheckRunning = true;
+  fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: { buildId?: string } | null) => {
+      const nextId = data?.buildId;
+      if (!nextId || nextId === buildId) return;
+      // Pojistka proti smyčce, kdyby CDN ještě chvíli servírovala staré HTML.
+      try {
+        if (sessionStorage.getItem(UPDATE_RELOAD_KEY) === nextId) return;
+        sessionStorage.setItem(UPDATE_RELOAD_KEY, nextId);
+      } catch {
+        /* sessionStorage nemusí být dostupné */
+      }
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('_v') === nextId) return;
+      url.searchParams.set('_v', nextId);
+      window.location.replace(url.toString());
+    })
+    .catch(() => {
+      /* offline nebo chvilkový výpadek – zkusíme znovu později */
+    })
+    .finally(() => {
+      updateCheckRunning = false;
+    });
+}
+
+if (buildId) {
+  // Po reloadu s ?_v=… uklidíme z adresy technický parametr.
+  const currentUrl = new URL(window.location.href);
+  if (currentUrl.searchParams.has('_v')) {
+    currentUrl.searchParams.delete('_v');
+    window.history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
+  }
+  window.setTimeout(checkForNewBuild, 1500);
+  window.setInterval(checkForNewBuild, 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForNewBuild();
+  });
+  window.addEventListener('focus', checkForNewBuild);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) checkForNewBuild();
+  });
+}

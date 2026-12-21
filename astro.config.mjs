@@ -1,12 +1,23 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
+// Jedinečný identifikátor buildu – v CI ID workflow běhu, lokálně čas spuštění.
+// Stejnou hodnotu dostane HTML (data-build-id) i /version.json pro automatickou kontrolu nové verze.
+const buildId = process.env.GITHUB_RUN_ID
+  ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT ?? '1'}`
+  : new Date().toISOString();
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://www.ateliermentolka.cz',
   trailingSlash: 'always',
   build: {
     format: 'directory',
+  },
+  vite: {
+    define: {
+      __BUILD_ID__: JSON.stringify(buildId),
+    },
   },
   // Staré adresy z původního Google Sites webu (s diakritikou) přesměrujeme na nové čisté URL.
   redirects: {

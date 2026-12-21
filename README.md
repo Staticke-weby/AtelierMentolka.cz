@@ -59,8 +59,8 @@ src/
   lib/content.ts – jednotný přístup ke kolekcím a předpočítaná data (v buildu memoizováno)
   lib/imageMeta.ts – rozměry a typ obrázků pro og:image:* meta
   lib/schema.ts  – generátory JSON-LD
-  pages/         – routy (viz níže)
-  scripts/main.ts – reveal animace, klientský přesun skončených akcí do „Proběhlo“, uzavření rezervací po `bookingDeadline` a ročníkový fallback
+  pages/         – routy (viz níže), včetně `version.json.ts` (endpoint `/version.json` s ID buildu)
+  scripts/main.ts – reveal animace, klientský přesun skončených akcí do „Proběhlo“, uzavření rezervací po `bookingDeadline`, ročníkový fallback a kontrola nové verze (auto-reload po nasazení)
   scripts/lightbox.ts – sdílený lightbox pro galerie, archiv a články
   styles/        – design systém (fonts, base, layout, components, pages-*)
 
@@ -177,7 +177,7 @@ Po každé změně spusťte `npm run build` – proběhne validace obsahu, `astr
 1. Repozitář je na GitHubu: `https://github.com/Staticke-weby/AtelierMentolka.cz.git` (lokálně `origin`, branch `main`). Při změně repozitáře nahraďte `origin` (`git remote set-url origin …`).
 2. Pushněte do větve `main`.
 3. V repozitáři: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. Workflow `.github/workflows/deploy.yml` web automaticky sestaví a nasadí. Pro vlastní doménu `www.ateliermentolka.cz` je v `public/CNAME`; na DNS nastavte `CNAME www → uzivatel.github.io` (a případně A záznamy pro doménu bez www).
+4. Workflow `.github/workflows/deploy.yml` web automaticky sestaví a nasadí. Pro vlastní doménu `www.ateliermentolka.cz` je v `public/CNAME`; na DNS nastavte `CNAME www → staticke-weby.github.io` (a případně A záznamy pro doménu bez www). Každé nasazení mění `buildId` (`data-build-id` v HTML + `/version.json`); `main.ts` po novém buildu stránku sám znovu načte s `?_v=…`, takže změny nejsou blokované cache prohlížeče (viz `AGENTS.md` § 3.4 bod 8 a D28).
 5. Po prvním běhu zkontrolujte HTTPS (Enforce HTTPS) a funkčnost redirectů starých URL.
 
 Workflow běží také 3× denně (03:00, 11:00 a 21:00 UTC), takže se automaticky zapečetí stav kurzů (Rezervace otevřena → Proběhlo) v HTML, JSON-LD, sitemapě i archivu i bez nového commitu. Klientský skript na `/kurzy/` přesouvá skončené kurzy do „Proběhlo“ okamžitě, takže na rebuild se nečeká.

@@ -270,8 +270,8 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
    │  ├─ kurzy/index.astro, kurzy/[slug].astro, kurzy/temata/[kategorie].astro, kurzy/okoli/index.astro, kurzy/okoli/[mesto].astro, temata/[slug].astro
    │  ├─ pronajem.astro, oslavy.astro, obrazy.astro, whatsapp.astro
    │  ├─ o-nas.astro, kontakt.astro, probehlo.astro, napsali-o-nas.astro,
-   │  │   spolupracujeme.astro, storno.astro, gdpr.astro, 404.astro
-   ├─ scripts/main.ts            # reveal animace + klientská archivace + uzávěrka rezervací + ročníkový fallback
+   │  │   spolupracujeme.astro, storno.astro, gdpr.astro, 404.astro, version.json.ts (endpoint /version.json)
+   ├─ scripts/main.ts            # reveal animace + klientská archivace + uzávěrka rezervací + ročníkový fallback + kontrola nové verze (auto-reload)
    ├─ scripts/lightbox.ts        # sdílený lightbox (<dialog>) pro galerie, archiv a články
    └─ styles/
       ├─ global.css              # importuje fonts + všechny části
@@ -299,11 +299,13 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
    - `SITE` (kontakty, odkazy, adresa),
    - `MAIN_NAV`, `CATEGORY_META`,
    - helpery `getEventDerived` (odvozená data akce – stav, štítek, cena, datum, odkaz – v buildu cachovaná přes `WeakMap`), `getEventStatus`, `isPastEvent`, `isBookingClosed`, `isEventBookable`, `getEventBadgeState`, `formatBookingDeadline`, `getPragueYear`, `getNow`, `resolveYearTokens`, `renderYearHtml`, `resolveYearTokensHtml`, `resolveFaq`, `plainText`, `sortEvents`, `eventHeadline`, `eventPriceText`, `eventPriceShort`, `eventBadgeLabel`, `mailtoForEvent`, `canonicalUrl`, `formatPrice`, `pragueDateKey`.
+   - `BUILD_ID` (přes Vite `define` `__BUILD_ID__`; viz bod 8).
    - **Optimalizace:** `Intl` formátovače (ceny, data, čas, rok) jsou vytvořené jednou na modulu; v buildu je `getNow()` fixní (`BUILD_NOW`), takže všechny stránky vidí stejný stav a odvozená data akcí se počítají jen jednou. V dev serveru je čas živý.
 4. `BaseLayout.astro` přijímá `title`, `description`, `ogImage`, `ogImageAlt`, `ogType`, `noindex`, `schema` (objekt nebo pole objektů); řeší tokeny `{year}`, vykreslí kompletní meta/OG/Twitter značky (z `imageMeta.ts` i rozměry/typ obrázku) a JSON-LD.
 5. `src/pages/kurzy/[slug].astro` generuje statické detailní stránky přes `getStaticPaths()`.
-6. `src/scripts/main.ts` se načítá v `BaseLayout` po stránce; obsluhuje reveal animace, klientskou archivaci skončených akcí, uzavření rezervací po `bookingDeadline` a ročníkový fallback `[data-year]`.
+6. `src/scripts/main.ts` se načítá v `BaseLayout` po stránce; obsluhuje reveal animace, klientskou archivaci skončených akcí, uzavření rezervací po `bookingDeadline`, ročníkový fallback `[data-year]` a kontrolu nové verze webu (viz bod 8).
 7. Komponentní skripty (Header, filtry v `/kurzy/`, archivní filtr v `/probehlo/`) a sdílený modul `src/scripts/lightbox.ts` (galerie `/pronajem/`, `/oslavy/`, archiv `/probehlo/`, články `/napsali-o-nas/`) jsou bundlované Astrem – lightbox je jeden společný chunk, ne kopie v každé stránce.
+8. **Verze buildu a auto-reload po nasazení:** `astro.config.mjs` vytvoří `buildId` (v CI `GITHUB_RUN_ID` + `GITHUB_RUN_ATTEMPT`, lokálně čas startu) a přes Vite `define` ho vloží jako `__BUILD_ID__`; `src/lib/site.ts` ho exportuje jako `BUILD_ID`. `BaseLayout` ho zapíše do `<html data-build-id="…">` a statický endpoint `src/pages/version.json.ts` generuje `/version.json` se stejnou hodnotou. `src/scripts/main.ts` po načtení (1,5 s), při návratu na kartu (`visibilitychange`), fokusu, `pageshow` z bfcache a jednou za minutu fetchuje `/version.json` s `cache: 'no-store'`; když se `buildId` liší, přesměruje na stejnou URL s `?_v={buildId}` (obejde cache HTML) – po načtení se `_v` z adresy uklidí přes `history.replaceState` a proti smyčce chrání `sessionStorage` (`mentolka-reloaded-for-build`).
 
 ### 3.5 URL mapa a přesměrování
 
@@ -311,7 +313,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 | --- | --- | --- |
 | `/` | Homepage | `src/pages/index.astro` + `pages/home.md` |
 | `/kurzy/` | Seznam kurzů, filtry, archiv proběhlých | `kurzy.md` |
-| `/kurzy/[slug]/` | Detail kurzu (10 stránek) | `events/*.md`; slug = `{series}-{YYYY-MM-DD}-{HHmm}` = název souboru |
+| `/kurzy/[slug]/` | Detail kurzu (11 stránek) | `events/*.md`; slug = `{series}-{YYYY-MM-DD}-{HHmm}` = název souboru |
 | `/kurzy/temata/tvoreni/`, `/krasa/`, `/kuchyne/` | SEO rozcestníky kategorií | `categories/*.md` |
 | `/kurzy/okoli/` | Rozcestník dojezdu z okolních měst | `pages/okoli.md` + `locations/*.md` |
 | `/kurzy/okoli/[mesto]/` | Lokální landing stránky pro 10 měst v dojezdu (Slaný, Kladno, Praha, …) | `locations/*.md`; slug = název souboru, stabilní bez roku; rok v H1/title/meta řeší `{year}` |
@@ -577,7 +579,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 - `PageHero.astro`: podstránkový hero s breadcrumbs, eyebrow, title/accent, lead, volitelným obrázkem (`.page-hero--with-image`) nebo text-only na plnou šířku (`:not(.page-hero--with-image)`), tone `mint|cream|rose|honey|dark`, `align="center"`, `compact`, volitelné `titleHtml`/`leadHtml` (pro ročníkové `<span data-year>`); slot pro tlačítka.
 - `Breadcrumbs.astro`: drobečky; stránky jim předávají `{ name, href }`, `breadcrumbSchema` přijímá `{ name, url }` i `{ name, href }`.
 - `Icon.astro`: inline SVG ikony, brand ikony (`whatsapp`, `facebook`) jsou plněné.
-- `BaseLayout.astro`: meta, canonical, robots, kompletní OG/Twitter včetně `og:image:secure_url`, `og:image:type`, `og:image:width/height` (z `imageMeta.ts`), `og:image:alt` (per stránka/kurz/téma) a `twitter:image:alt`; tokeny `{year}` v title/description (`data-year` pro klientský fallback), `<html data-build-year>`, JSON-LD, skip link, Header, main, Footer, import `main.ts`.
+- `BaseLayout.astro`: meta, canonical, robots, kompletní OG/Twitter včetně `og:image:secure_url`, `og:image:type`, `og:image:width/height` (z `imageMeta.ts`), `og:image:alt` (per stránka/kurz/téma) a `twitter:image:alt`; tokeny `{year}` v title/description (`data-year` pro klientský fallback), `<html data-build-year data-build-id>`, JSON-LD, skip link, Header, main, Footer, import `main.ts`.
 
 ### 5.3 Klíčové CSS detaily
 
@@ -841,6 +843,7 @@ Poznámky k auditu:
 - **Proč ne jen noční rebuild:** kurz, který skončí v sobotu v 16:00, by do nedělního rána zůstal v HTML jako „Rezervace otevřena“ (detail, JSON-LD, sitemap). Večerní build ve 21:00 UTC ho posune ještě ten samý večer; klientský skript ho mezitím okamžitě přesune v seznamech.
 - **Proč ne čistě klientský přesun:** bez JS a pro vyhledávače (Googlebot renderuje JS jen omezeně) by statické HTML, JSON-LD a sitemap zůstaly zastaralé. Build je jediný způsob, jak „zapečetit“ stav i pro crawlery.
 - **Když je potřeba změna hned:** stačí spustit workflow ručně (`workflow_dispatch`) nebo pushnout commit.
+- **Nová verze bez tvrdého F5 (cache prohlížeče):** po každém nasazení se změní `buildId` (`GITHUB_RUN_ID`); stránka sama porovná `data-build-id` s `/version.json` (viz § 3.4 bod 8) a při rozdílu se načte znovu s `?_v=…`, takže uživatel nemusí řešit, jestli vidí starou verzi z cache. V dev serveru je `BUILD_ID` čas startu serveru a `/version.json` vrací stejnou hodnotu – reload tedy proběhne jen po skutečném novém buildu.
 - **Pozor na GitHub Actions:** plánované workflow mohou být při zátěži opožděné (minuty až hodiny) a po **60 dnech bez commitu v repozitáři** je GitHub automaticky vypne. Po delší pauze bez úprav zkontroluj Actions → Deploy to GitHub Pages a případně workflow zapni / spusť ručně (nebo udělej drobný commit). Klientský skript na `/kurzy/` funguje i tak, ale detaily a JSON-LD by do dalšího buildu byly zastaralé.
 - **Pozor na časové pásmo:** cron je v UTC, Praha je UTC+1/+2.
 
@@ -891,6 +894,7 @@ Poznámky k auditu:
 | D25 | **Jednotný datový přístup a memoizace při buildu (`src/lib/content.ts`, `getEventDerived`, sdílený `lightbox.ts`)** | Stránky dřív volaly `getCollection` a řadily/filtrovaly samy, témata znovu procházela archiv, stav akcí a `Intl` formátovače se počítaly opakovaně pro každou kartu i stránku | `getSiteContent()` načte kolekce jednou (paralelně), předpočítá mapy, archivní párování, balíky témat, související témata i `topicsBySeries` a v buildu je sdílí přes `Promise` cache (dev server načítá čerstvě); `getEventDerived` cachuje stav/štítek/cenu data akce přes `WeakMap`; `Intl` formátovače jsou modulové konstanty, `getNow()` je v buildu fixní; `resolveFaq` sdílí FAQ pro témata/lokality; `localBusinessSchema`/`websiteSchema` jsou konstanty; lightbox je jeden sdílený modul (`src/scripts/lightbox.ts`) místo kopie v každé stránce. Výstup HTML zůstal po refaktoru datové vrstvy byte-identical (84 souborů), lightbox otestován Playwrightem na dev i preview |
 | D26 | **`/rezervace/` je přímý redirect na Reservanto** | Klient nechce mezipage s rozcestníkem rezervací – rezervace prostoru jde rovnou do Reservanta (`SITE.reservanto`) | `/rezervace/` je v `redirects` v `astro.config.mjs` → `https://booking.reservanto.cz/Modal/?id=18857` (Astro vygeneruje meta refresh 0 s canonical a noindex, není v sitemapě); `src/pages/rezervace.astro` a `src/content/pages/rezervace.md` odstraněny; odkaz „Rezervace“ v patičce míří přímo na Reservanto (`target="_blank" rel="noopener"`); build 60 stránek (59 URL v sitemapě) + 24 redirectů |
 | D27 | **Rozlišení poptávky a rezervace na `/pronajem/`** | Tlačítko „Poptat termín“ u ceníkových karet nemá posílat rovnou do Reservanta – poptávka pronájmu se řeší e-mailem (termín, počet osob, představa), rezervace až přes Reservanto | `Poptat termín` (u každé ceny, v kartě „Rychlé info“ i v homepage sekci „Pronájem prostoru“), `Nezávazně poptat` i `Poslat poptávku` míří na `mailto:` s předmětem `Poptávka pronájmu Atelieru Mentolka` (u ceny i s názvem balíčku); `Rezervovat termín` v hero na `/pronajem/` zůstává na Reservanto |
+| D28 | **Automatická detekce nové verze webu (bez tvrdého F5)** | Web je statický na GitHub Pages; prohlížeč i CDN mohou držet staré HTML/CSS/JS v cache, takže po nasazení uživatel nevidí změny, dokud nedá tvrdý refresh | `astro.config.mjs` počítá `buildId` (CI `GITHUB_RUN_ID`+`GITHUB_RUN_ATTEMPT`, lokálně čas startu) → Vite `define __BUILD_ID__` → `BUILD_ID` v `site.ts`; `BaseLayout` ho vypíše do `<html data-build-id>`, endpoint `src/pages/version.json.ts` generuje `/version.json`. `main.ts` kontroluje verzi po 1,5 s, při návratu na kartu, fokusu, bfcache a každou minutu (`fetch` s `cache: 'no-store'`); při rozdílu `location.replace` na `?_v={buildId}` (čerstvé HTML), `_v` se po načtení uklidí a `sessionStorage` brání smyčce. Ověřeno Playwrightem proti preview (reload + úklid URL + bez smyčky) |
 
 ---
 

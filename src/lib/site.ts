@@ -1,5 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
 
+declare const __BUILD_ID__: string;
+
+/** Identifikátor aktuálního buildu (v CI ID workflow běhu, lokálně čas startu). Nahrazuje se přes Vite `define`. */
+export const BUILD_ID = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev';
+
 export const SITE = {
   url: 'https://www.ateliermentolka.cz',
   name: 'Atelier Mentolka',
