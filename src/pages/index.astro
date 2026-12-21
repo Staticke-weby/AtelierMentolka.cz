@@ -191,7 +191,9 @@ const schema = [
         </ul>
         <div class="space-preview__actions">
           <a class="btn btn--primary" href="/pronajem/">Prohlédnout pronájem <Icon name="arrow-right" size={17} /></a>
-          <a class="btn btn--secondary" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat termín <Icon name="arrow-up-right" size={16} /></a>
+          <a class="btn btn--secondary" href={`mailto:${SITE.email}?subject=${encodeURIComponent('Poptávka pronájmu Atelieru Mentolka')}`}>
+            <Icon name="mail" size={16} /> Poptat termín
+          </a>
         </div>
       </div>
     </div>
