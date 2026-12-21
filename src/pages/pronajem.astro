@@ -229,7 +229,9 @@ const schema = [breadcrumbSchema(breadcrumbs), faqSchema(d.faq), localBusinessSc
             <li><Icon name="car" size={18} /> <span>Parkování v ulicích obce</span></li>
             <li><Icon name="phone" size={18} /> <span><a href={SITE.phoneHref}>{SITE.phone}</a> (také WhatsApp)</span></li>
           </ul>
-          <a class="btn btn--primary btn--block" href={SITE.reservanto} target="_blank" rel="noopener">Rezervovat termín <Icon name="arrow-up-right" size={17} /></a>
+          <a class="btn btn--primary btn--block" href={inquiryHref()}>
+            <Icon name="mail" size={17} /> Poptat termín
+          </a>
           <a class="btn btn--secondary btn--block" href={SITE.map} target="_blank" rel="noopener">Otevřít navigaci</a>
         </div>
       </aside>
