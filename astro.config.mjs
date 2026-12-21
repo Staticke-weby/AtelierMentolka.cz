@@ -23,6 +23,8 @@ export default defineConfig({
     '/napsali-o-nás': '/napsali-o-nas/',
     '/storno-podmínky-uhrazených-akcí-a-kurzů': '/storno/',
     '/zpracování-osobních-údajů': '/gdpr/',
+    // /rezervace/ je přímý redirect na rezervační systém Reservanto.
+    '/rezervace': 'https://booking.reservanto.cz/Modal/?id=18857',
     // Původní „krátké“ slugy kurzů (před zavedením data a času do URL) → nové datumové URL.
     '/kurzy/olejovy-parfem-a-rollon/': '/kurzy/olejovy-parfem-a-rollon-2026-12-12-1400/',
     '/kurzy/zimni-venec/': '/kurzy/zimni-venec-2026-12-19-1300/',

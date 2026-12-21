@@ -127,7 +127,7 @@ npm run build
 
 Musí projít:
 - validátor kurzů (slug/datum/čas/časový fond/obrázky/vazby),
-- `astro build` (původně 61 stránek, nový kurz = +1 stránka; s novým tématem i další stránky),
+- `astro build` (původně 60 stránek, nový kurz = +1 stránka; s novým tématem i další stránky),
 - vlastní sitemapa (`dist/sitemap.xml`, počet URL odpovídá stránkám bez 404/redirectů).
 
 Při chybě validátoru build skončí před `astro build` – opravit data, neobcházet validátor.
@@ -149,10 +149,10 @@ Případně otevřít `npm run preview` a zkontrolovat desktop 1440×900 i mobil
 
 ## 8. Dokumentace, počty a nasazení
 
-1. Aktualizovat počty v `AGENTS.md` a `README.md`, pokud se změnil počet kurzů nebo stránek (např. „10 kurzů“, „61 stránek / 60 URL v sitemapě“ → nové hodnoty).
+1. Aktualizovat počty v `AGENTS.md` a `README.md`, pokud se změnil počet kurzů nebo stránek (např. „10 kurzů“, „60 stránek / 59 URL v sitemapě“ → nové hodnoty).
 2. Pokud přibylo nové pravidlo, téma nebo lokalita, doplnit i příslušnou dokumentaci (`AGENTS.md`, `README.md`).
 3. Změnu nasadit: commit + push do `main` (workflow na GitHub Pages), případně ručně spustit workflow. Workflow automaticky přepočítá i `lastmod` v sitemapě a stav kurzů 3× denně.
-4. Pozn.: v aktuálním pracovním adresáři zatím není inicializovaný Git repozitář – před nasazením je potřeba inicializovat Git, vytvořit GitHub repo a nastavit Pages (viz `AGENTS.md` § 10.2).
+4. Repozitář je `https://github.com/Staticke-weby/AtelierMentolka.cz.git` (branch `main`, GitHub Pages zapnuté – viz `AGENTS.md` § 10.2); změnu stačí commitnout a pushnout.
 
 ## 9. Speciální případy
 

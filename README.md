@@ -86,7 +86,7 @@ src/
 | `/napsali-o-nas/` | `/napsali-o-nás` |
 | `/spolupracujeme/` | `/spolupracujeme` |
 | `/kontakt/` | `/kontakt` |
-| `/rezervace/` | `/rezervace` |
+| `/rezervace/` | `/rezervace` – přímý redirect na Reservanto (`booking.reservanto.cz/Modal/?id=18857`) |
 | `/whatsapp/` | nové – landing page pro VIP skupinu |
 | `/storno/` | `/storno-podmínky-uhrazených-akcí-a-kurzů` |
 | `/gdpr/` | `/zpracování-osobních-údajů` |
@@ -143,7 +143,7 @@ Pro lokální SEO existují stránky `/kurzy/okoli/[mesto]/` v `src/content/loca
 ### Jiné stránky
 
 - `src/content/pages/home.md`, `pronajem.md`, `oslavy.md`, `whatsapp.md`, `obrazy.md`, `kurzy.md`, `probehlo.md` – strukturovaná data ve frontmatteru + Markdown tělo (prose).
-- `o-nas.md`, `kontakt.md`, `napsali-o-nas.md`, `spolupracujeme.md`, `rezervace.md`, `storno.md`, `gdpr.md` – frontmatter `data` + text v Markdownu. V `napsali-o-nas.md` má každý článek `kind` (`article`/`video`/`print`), `url` jen když odkaz na článek skutečně funguje (HTTP 200; u `print` zůstává sken bez odkazu; nefunkční původní odkaz (např. Infacek.cz 404 nebo kdykoli později Kladenské listy) = bez `url`/`linkLabel`, karta jen zmíní zdroj („Kladenské listy“ / „Infacek.cz“) bez odkazu), případně `galleryUrl` + `galleryLabel` pro funkční fotogalerii akce, a vždy `image` v `public/images/napsali-o-nas/` + `imageAlt`. Ve `spolupracujeme.md` má každý partner `logo` v `public/images/spolupracujeme/` (loga z původního webu + typografické wordmarky pro partnery bez dostupného loga); validátor hlídá existenci loga u všech partnerů.
+- `o-nas.md`, `kontakt.md`, `napsali-o-nas.md`, `spolupracujeme.md`, `storno.md`, `gdpr.md` – frontmatter `data` + text v Markdownu. (`/rezervace/` je přímý redirect na Reservanto v `astro.config.mjs`.) V `napsali-o-nas.md` má každý článek `kind` (`article`/`video`/`print`), `url` jen když odkaz na článek skutečně funguje (HTTP 200; u `print` zůstává sken bez odkazu; nefunkční původní odkaz (např. Infacek.cz 404 nebo kdykoli později Kladenské listy) = bez `url`/`linkLabel`, karta jen zmíní zdroj („Kladenské listy“ / „Infacek.cz“) bez odkazu), případně `galleryUrl` + `galleryLabel` pro funkční fotogalerii akce, a vždy `image` v `public/images/napsali-o-nas/` + `imageAlt`. Ve `spolupracujeme.md` má každý partner `logo` v `public/images/spolupracujeme/` (loga z původního webu + typografické wordmarky pro partnery bez dostupného loga); validátor hlídá existenci loga u všech partnerů.
 - `src/content/categories/*.md` – texty a SEO rozcestníků témat.
 - `src/content/paintings/*.md` – obrazy (cena, rozměry, obrázek, popis).
 - Archiv `probehlo.md` – `data.years[].events[]` (title, date, tag, image, alt). Fotky jsou v `public/images/probehlo/{rok}/`.
@@ -188,7 +188,7 @@ Workflow běží také 3× denně (03:00, 11:00 a 21:00 UTC), takže se automati
 
 ```bash
 npm run validate  # validace kurzů, témat a lokalit
-npm run build     # 61 stránek (60 v sitemapě + 404) + vlastní sitemapa + 23 redirectů
+npm run build     # 60 stránek (59 v sitemapě + 404) + vlastní sitemapa + 24 redirectů
 npm run preview   # ruční kontrola
 ```
 

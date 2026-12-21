@@ -89,7 +89,7 @@ Pozn.: obě mozaiky mají na plakátu stejný oficiální název (liší se term
 ### 2.4 Žádné zbytečné dekorativní číslování
 
 - Karty v sekcích na homepage („Co u nás zažijete“, témata oslav) **nemají** čísla `01–04`.
-- Stejné dekorativní číslování bylo odstraněno i z `/whatsapp/` (benefity) a `/rezervace/` (možnosti).
+- Stejné dekorativní číslování bylo odstraněno i z `/whatsapp/` (benefity) a bývalé `/rezervace/` (možnosti; dnes redirect na Reservanto).
 - Čísla zůstávají jen tam, kde vyjadřují **skutečný postup nebo pořadí**: kroky „Jak se přidat do VIP skupiny“ (1–3) a „Cesta do Mentolky krok za krokem“ (1–2), roky v archivu, statistiky.
 
 ### 2.5 E-mailová rezervace kurzu
@@ -115,7 +115,7 @@ Pozn.: obě mozaiky mají na plakátu stejný oficiální název (liší se term
 ### 2.7 WhatsApp VIP skupina
 
 - Hlavní konverzní prvek celého webu. Odkaz je jen v `SITE.whatsapp` (`https://chat.whatsapp.com/C3ctJNDYevC9UuRiNTncmr`); neměnit bez pokynu klienta. Všechny odkazy na WhatsApp mají `target="_blank" rel="noopener nofollow"` (u dynamického `primaryHref` v detailu kurzu řeší `primaryRel`).
-- CTA je na: horní oznamovací liště, v hlavičce (desktop), v mobilním menu, v mobilní sticky liště, v hero homepage, v sekci „Nejbližší kurzy“ (`WhatsAppCta`), na `/kurzy/`, v detailech kurzů, na `/whatsapp/`, v patičce, v článcích, na `/pronajem/`, `/oslavy/`, `/obrazy/`, `/o-nas/`, `/rezervace/`.
+- CTA je na: horní oznamovací liště, v hlavičce (desktop), v mobilním menu, v mobilní sticky liště, v hero homepage, v sekci „Nejbližší kurzy“ (`WhatsAppCta`), na `/kurzy/`, v detailech kurzů, na `/whatsapp/`, v patičce, v článcích, na `/pronajem/`, `/oslavy/`, `/obrazy/`, `/o-nas/` (bývalá `/rezervace/` je nyní přímý redirect na Reservanto).
 - Komunikační benefity smí být jen takové, které jsou pravdivé a odsouhlasené: nové termíny jako první, připomínky akcí, možnost zeptat se přímo, komunita/inspirace. **Neslibovat slevy, dárky ani exkluzivní ceny**, pokud to klient výslovně neschválí.
 - Vždy uvádět, že přidání do skupiny je zdarma / nezávazné.
 - Mimo WhatsApp je telefon `+420 731 819 760` také WhatsApp; na starém webu byl jako alternativní telefon někdy uveden i jiný kontakt – v `SITE` je jen oficiální číslo.
@@ -134,7 +134,7 @@ Pozn.: obě mozaiky mají na plakátu stejný oficiální název (liší se term
   - Bez `bookingDeadline` (plakát uzávěrku neuvádí – např. kaligrafie s odkazem na web lektorky) zůstává kurz „Rezervace otevřena“ až do svého konce.
   - Logiku drží helpery v `src/lib/site.ts`: `isBookingClosed`, `isEventBookable`, `getEventBadgeState`, `formatBookingDeadline`. Validátor kontroluje, že je `bookingDeadline` před `date`.
 - Text „Připravujeme“ patří jen do empty-state, když **není vypsaný žádný termín** („Právě připravujeme nové termíny kurzů…“), ne na kartu existujícího kurzu.
-- FAQ na `/kurzy/`, homepage i `/rezervace/` musí tuto logiku potvrzovat (místo je platné až po zaplacení).
+- FAQ na `/kurzy/` a homepage musí tuto logiku potvrzovat (místo je platné až po zaplacení).
 
 ### 2.9 Ostatní zásady
 
@@ -247,9 +247,9 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
    ├─ content.config.ts          # schémata kolekcí events, categories, paintings, pages, topics, locations
    ├─ content/
    │  ├─ events/*.md             # 10 kurzů
-   │  ├─ pages/*.md              # 15 stránek (home, pronajem, oslavy, whatsapp, obrazy,
+   │  ├─ pages/*.md              # 14 stránek (home, pronajem, oslavy, whatsapp, obrazy,
    │  │                          #   kurzy, okoli, o-nas, kontakt, napsali-o-nas, spolupracujeme,
-   │  │                          #   probehlo, rezervace, storno, gdpr)
+   │  │                          #   probehlo, storno, gdpr)
    │  ├─ categories/*.md         # 3 kategorie: tvoreni, krasa, kuchyne
    │  ├─ paintings/*.md          # 3 obrazy
    │  ├─ topics/*.md              # 22 tématických landing stránek /temata/[slug]/ (rok = token {year})
@@ -269,7 +269,7 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
    │  ├─ kurzy/index.astro, kurzy/[slug].astro, kurzy/temata/[kategorie].astro, kurzy/okoli/index.astro, kurzy/okoli/[mesto].astro, temata/[slug].astro
    │  ├─ pronajem.astro, oslavy.astro, obrazy.astro, whatsapp.astro
    │  ├─ o-nas.astro, kontakt.astro, probehlo.astro, napsali-o-nas.astro,
-   │  │   spolupracujeme.astro, rezervace.astro, storno.astro, gdpr.astro, 404.astro
+   │  │   spolupracujeme.astro, storno.astro, gdpr.astro, 404.astro
    ├─ scripts/main.ts            # reveal animace + klientská archivace + uzávěrka rezervací + ročníkový fallback
    ├─ scripts/lightbox.ts        # sdílený lightbox (<dialog>) pro galerie, archiv a články
    └─ styles/
@@ -323,7 +323,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 | `/napsali-o-nas/` | Média a články | `napsali-o-nas.md` |
 | `/spolupracujeme/` | Partneři | `spolupracujeme.md` |
 | `/kontakt/` | Kontakt, cesta, parkování, FAQ | `kontakt.md` |
-| `/rezervace/` | Rozcestník rezervací | `rezervace.md` |
+| `/rezervace/` | Přímý redirect na Reservanto (`booking.reservanto.cz/Modal/?id=18857`) | `redirects` v `astro.config.mjs` |
 | `/whatsapp/` | Landing page VIP skupiny | `whatsapp.md` |
 | `/storno/` | Storno podmínky | `storno.md` |
 | `/gdpr/` | Zpracování osobních údajů | `gdpr.md` |
@@ -340,11 +340,12 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 - `/napsali-o-nás` → `/napsali-o-nas/`
 - `/storno-podmínky-uhrazených-akcí-a-kurzů` → `/storno/`
 - `/zpracování-osobních-údajů` → `/gdpr/`
+- `/rezervace/` → `https://booking.reservanto.cz/Modal/?id=18857` (externí přímý redirect)
 - Původní krátké slugy kurzů (před zavedením data/času do URL) → datumové URL: `/kurzy/olejovy-parfem-a-rollon/` → `/kurzy/olejovy-parfem-a-rollon-2026-12-12-1400/`, `/kurzy/zimni-venec/` → `/kurzy/zimni-venec-2026-12-19-1300/`, `/kurzy/vanocni-koule-s-domkem/` → `/kurzy/vanocni-koule-s-domkem-2026-12-19-1300/`, `/kurzy/kurz-liceni-a-pece-o-plet/` → `/kurzy/liceni-a-pece-o-plet-2027-01-16-1300/`, `/kurzy/macrame-sova/` → `/kurzy/macrame-sova-2027-01-23-0900/`, `/kurzy/zazitkova-mozaika-unor/` → `/kurzy/zazitkova-mozaika-2027-02-20-0900/`, `/kurzy/kaligrafie-krasopis/` → `/kurzy/kaligrafie-2027-02-25-1700/`, `/kurzy/zdobeni-dortu/` → `/kurzy/zdobeni-dortu-2027-02-27-1400/`, `/kurzy/hackovana-pulkolova-kabelka/` → `/kurzy/hackovana-kabelka-2027-03-13-0900/`, `/kurzy/zazitkova-mozaika-duben/` → `/kurzy/zazitkova-mozaika-2027-04-24-0900/`.
 
 Při přejmenování libovolné stránky nebo event slugu (např. přesun termínu) přidej přesměrování sem. Cesty jsou root-relative (`/…`), protože web běží na vlastní doméně v rootu.
 
-Build: **61 stránek** (60 URL v sitemapě + 404) + 23 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů).
+Build: **60 stránek** (59 URL v sitemapě + 404) + 24 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů + `/rezervace/` na Reservanto).
 
 ---
 
@@ -463,7 +464,6 @@ Schéma je záměrně volné: `title`, `seoTitle?`, `seoDescription?`, `updated?
 | `napsali-o-nas.md` | `eyebrow`, `title`, `lead`, `articles[]` (`year`, `date`, `title`, `source`, `kind`: `article`/`video`/`print`, `url`, `linkLabel`, `galleryUrl`, `galleryLabel`, `image`, `imageAlt`, `imageWidth`, `imageHeight`, `excerpt`) | `napsali-o-nas.astro` |
 | `spolupracujeme.md` | `eyebrow`, `title`, `lead`, `partners[]` (`name`, `role`, `url`, `text`, `logo` – cesta k `/images/spolupracujeme/*.webp`, povinné v praxi; validátor hlídá existenci loga u každého partnera) | `spolupracujeme.astro` |
 | `probehlo.md` | `eyebrow`, `title`, `lead`, `note`, `years[{year, events[]}]` | `probehlo.astro` |
-| `rezervace.md` | `eyebrow`, `title`, `lead`, `options[]` (`title`, `icon`, `text`, `ctaLabel`, `ctaUrl`, `ctaNote`), `help{}` | `rezervace.astro` |
 | `storno.md`, `gdpr.md` | `eyebrow`, `title`, `updatedLabel` + právní text v Markdownu | `storno.astro`, `gdpr.astro` |
 
 - Články v `napsali-o-nas.md`: `kind` rozlišuje `article` (odkaz na článek na webu), `video` (video/článek) a `print` (bez externího odkazu – jen sken); `url` je jen skutečný odkaz na článek/video, ne odkaz na homepage média. **Odkazy se před nasazením/úpravou ověřují (HTTP 200); když původní odkaz přestane fungovat (404 apod.), `url` a `linkLabel` se vynechají – karta zobrazí jen název, popis a statickou zmínku zdroje `source` (např. „Kladenské listy“ / „Infacek.cz“) bez aktivního odkazu** (aktuálně takto Infacek.cz – oba články vrací 404). `galleryUrl` + `galleryLabel` nesou odkaz na fotogalerii akce (např. FB post), pokud existoval a funguje (drž čistou URL bez tracking parametrů). Každý článek má `image` `/images/napsali-o-nas/{slug}.webp` + `imageAlt` a rozměry (karty zobrazují obrázek/sken celý přes `object-fit: contain`, kliknutím se zvětší v lightboxu); obrázky jsou v `public/images/napsali-o-nas/`.
@@ -568,7 +568,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 ### 5.2 Hlavní komponenty
 
 - `Header.astro`: announcement lišta (zavíratelná, `sessionStorage`), sticky hlavička, logo `/images/logo-mentolka.svg`, desktop nav s dropdownem „O atelieru“ (hover/focus/click), CTA WhatsApp + Rezervovat, hamburger ≤1120 px, fullscreen mobilní menu, fixní mobilní lišta (WhatsApp + Kurzy) ≤900 px. Obsahuje vlastní `<script>` na scroll stav, dropdown, menu, zavření announcementu.
-- `Footer.astro`: tmavý footer, logo přebarvené na bílo přes CSS `filter: brightness(0) invert(1)`, sloupce Objevte / O atelieru / Kontakt, sociální sítě, právní odkazy a odkaz na tvůrce webu „Tvorba webu: 123stranky.cz“ (`https://www.123stranky.cz/`, `target="_blank" rel="noopener"`).
+- `Footer.astro`: tmavý footer, logo přebarvené na bílo přes CSS `filter: brightness(0) invert(1)`, sloupce Objevte / O atelieru / Kontakt (odkaz „Rezervace“ míří přímo na `SITE.reservanto`, `target="_blank" rel="noopener"`), sociální sítě, právní odkazy a odkaz na tvůrce webu „Tvorba webu: 123stranky.cz“ (`https://www.123stranky.cz/`, `target="_blank" rel="noopener"`).
 - `EventCard.astro`: karta kurzu – celý plakát (`aspect-ratio 0.704`, `contain`), v meta řádku štítek stavu (`Rezervace otevřena` / `Rezervace uzavřeny` / `Dnes` / `Proběhlo` / `Vyprodáno`) + datum + čas/hodiny + případně chip `Rezervace do {datum}` (`[data-card-deadline]`, jen když je `isBookable`), headline, excerpt, kategorie + lektorka, cena + CTA (`Detail` – vždy odkaz na detail kurzu). Pro klientskou archivaci a uzávěrku nese datové atributy: `data-event-card`, `data-event-end`, `data-booking-deadline`, `data-category`, `data-event-id`, `data-headline`, `data-href`, `data-poster`, `data-date-label`, `data-time-label`, `data-lecturer`, `data-category-label`, `data-category-color`, `data-price-short`, `data-reveal`; uvnitř `[data-card-badge]`, `[data-card-deadline]`, `[data-card-more]` a `[data-card-more-label]` pro klientské přepnutí.
 - `EventRow.astro`: kompaktní řádek pro proběhlé/řazené akce; plakát `contain`, datum, tag, badge, headline, datum + čas, lektor, cena, odkaz.
 - `WhatsAppCta.astro`: tmavě zelený band s telefonním mockupem (čisté CSS), konfigurovatelný `title`, `accent`, `text`, `perks`, `compact`, `id`. Telefonní chat je ilustrativní (aria-hidden).
@@ -736,7 +736,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 
 ### 9.1 Co dělat vždy po změně
 
-1. `npm run validate` (validace kurzů, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (61 stránek, 60 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
+1. `npm run validate` (validace kurzů, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (60 stránek, 59 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
 2. `npm run preview` a ruční kontrola na `http://127.0.0.1:4321`:
    - desktop 1440×900 i mobil 390×844 (DevTools nebo Playwright),
    - žádné vodorovné scrollování na mobilu,
@@ -869,7 +869,7 @@ Poznámky k auditu:
 | D4 | **Dvojí název `title` (oficiální) + `headline` (náš)** | Klient chce respektovat názvy dohodnuté s lektory, ale zároveň mít hezké krátké názvy pro karty a SEO | Detail zobrazuje oba; e-mail a JSON-LD `name` používají oficiální, `alternateName` náš; `shortTitle` zrušen |
 | D5 | **Povinný časový fond v `timeLabel`** | Akce se liší délkou (2 h až 2 dny); návštěvník musí hned vědět, kolik hodin to zabere | `timeLabel` obsahuje čas + hodiny, `duration` slovní rozsah; zobrazení na kartách, v detailu, rezervaci, mailu i hero kartičce |
 | D6 | **Celý plakát vždy viditelný** | Plakáty jsou oficiální pozvánky s klíčovými informacemi; klient výslovně odmítl ořez i překryvy | `object-fit: contain`, bez overlay badge, bez hover zoomu; štítky stavu v meta řádku; archiv bez overlay „Zvětšit“; lightbox řeší zvětšení |
-| D7 | **Žádné dekorativní číslování karet** | Čísla 01–04 nic nepřidávala, působila šablonovitě | Čísla odstraněna na homepage, `/whatsapp/` i `/rezervace/`; zůstala jen u skutečných kroků |
+| D7 | **Žádné dekorativní číslování karet** | Čísla 01–04 nic nepřidávala, působila šablonovitě | Čísla odstraněna na homepage, `/whatsapp/` i bývalé `/rezervace/`; zůstala jen u skutečných kroků |
 | D8 | **E-mailová rezervace: viditelný e-mail + předvyplněný mail** | Lidé často nepoužívají `mailto:` odkaz bez viditelné adresy; lektorka musí z mailu poznat kurz, termín a čas | E-mail v hero i booking boxu; předmět a tělo mailu obsahují oficiální název, termín, čas, místo a pole pro kontakt |
 | D9 | **WhatsApp VIP skupina jako hlavní konverzní cíl** | Klient chce dostat lidi do své VIP skupiny, kde sdílí nové termíny jako první | CTA na všech stránkách, vlastní landing `/whatsapp/`, jednotjediný odkaz v `SITE.whatsapp` = `https://chat.whatsapp.com/C3ctJNDYevC9UuRiNTncmr` (dříve formulář Google Forms), všechny odkazy `rel="noopener nofollow"`; žádné vymyšlené slevy |
 | D10 | **Archiv 2022–2026 kompletně ze starého webu (139 plakátů), výchozí filtr aktuální rok** | Zachovat historii a SEO obsah starého webu; 139 karet najednou je moc dlouhé | Grid 5/4/3/2 sloupce, filtr roků, lightbox; 2024 FB-only odkazy bez obrázků nejsou (nelze ze starého webu stáhnout) |
@@ -888,6 +888,7 @@ Poznámky k auditu:
 | D23 | **Minimalizace závislostí: jediná přímá závislost je `astro`** | Malý statický web nepotřebuje balíčky na fonty, sitemapu, validaci, OG rozměry ani typovou kontrolu v buildu; každý balíček přidává údržbu, velikost `node_modules` a bezpečnostní povrch | Odstraněny `@fontsource-variable/fraunces`, `@fontsource-variable/manrope`, `@astrojs/sitemap`, `@astrojs/check`, `typescript`; fonty jsou WOFF2 v `public/fonts/` + `src/styles/fonts.css` (OFL), sitemapa vlastní `scripts/generate-sitemap.mjs`, validace vlastní `scripts/validate-events.mjs`; `npm run build` = validace + `astro build` + sitemapa; `node_modules` tak obsahuje jen Astro a jeho transitivní/optional závislosti; dočasné testovací balíčky jen `--no-save` + `npm prune` |
 | D24 | **Rozšíření témat podle archivu a obousměrné prolinkování témat s proběhlými akcemi** | Archiv 2022–2026 obsahuje řadu opakujících se námětů, které na webu neměly landing page (věnce, mandaly, korálky, malování, šití, dárky, rodiče s dětmi, dámské večery, přednášky, vernisáže); ze SEO i UX hlediska se vyplatí je zachytit a propojit s obsahem, který už máme | 14 nových témat → celkem 22; témata zobrazují **všechny** nalezené archivní tituly, ne jen prvních 6; archiv `/probehlo/` páruje karty přes `archiveKeywords` (od D25 předpočítané v `src/lib/content.ts`) a ukazuje chipy „Téma:“ (131 z 139 akcí; zbylých 8 jsou prodeje, oslavy a jednorázové akce bez tématu); blok „Mohlo by se vám líbit“ je řízený `related[]` a automaticky doplněný o zpětné odkazy; validátor hlídá existenci cílů `related` |
 | D25 | **Jednotný datový přístup a memoizace při buildu (`src/lib/content.ts`, `getEventDerived`, sdílený `lightbox.ts`)** | Stránky dřív volaly `getCollection` a řadily/filtrovaly samy, témata znovu procházela archiv, stav akcí a `Intl` formátovače se počítaly opakovaně pro každou kartu i stránku | `getSiteContent()` načte kolekce jednou (paralelně), předpočítá mapy, archivní párování, balíky témat, související témata i `topicsBySeries` a v buildu je sdílí přes `Promise` cache (dev server načítá čerstvě); `getEventDerived` cachuje stav/štítek/cenu data akce přes `WeakMap`; `Intl` formátovače jsou modulové konstanty, `getNow()` je v buildu fixní; `resolveFaq` sdílí FAQ pro témata/lokality; `localBusinessSchema`/`websiteSchema` jsou konstanty; lightbox je jeden sdílený modul (`src/scripts/lightbox.ts`) místo kopie v každé stránce. Výstup HTML zůstal po refaktoru datové vrstvy byte-identical (84 souborů), lightbox otestován Playwrightem na dev i preview |
+| D26 | **`/rezervace/` je přímý redirect na Reservanto** | Klient nechce mezipage s rozcestníkem rezervací – rezervace prostoru jde rovnou do Reservanta (`SITE.reservanto`) | `/rezervace/` je v `redirects` v `astro.config.mjs` → `https://booking.reservanto.cz/Modal/?id=18857` (Astro vygeneruje meta refresh 0 s canonical a noindex, není v sitemapě); `src/pages/rezervace.astro` a `src/content/pages/rezervace.md` odstraněny; odkaz „Rezervace“ v patičce míří přímo na Reservanto (`target="_blank" rel="noopener"`); build 60 stránek (59 URL v sitemapě) + 24 redirectů |
 
 ---
 
