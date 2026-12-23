@@ -293,14 +293,99 @@ for (const [dir, expectedExt, used, label] of [
 }
 
 // ---------------------------------------------------------------------------
-// 2) Archiv (probehlo.md) – obrázky musí existovat
+// 2) Archiv (probehlo.md) – slugy, datum, obrázky
 // ---------------------------------------------------------------------------
 const archiveMd = path.join(ROOT, 'src', 'content', 'pages', 'probehlo.md');
+const ARCHIVE_SLUG_RE = /^(?:\d{4}-\d{2}-\d{2}|\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const archiveEvents = [];
+const archiveSlugs = new Set(files.map((f) => f.replace(/\.md$/, '')));
+
+function yamlScalar(value) {
+  const v = value.trim();
+  if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+  if (v.startsWith('"') && v.endsWith('"')) {
+    try {
+      return JSON.parse(v);
+    } catch {
+      return v.slice(1, -1);
+    }
+  }
+  return v;
+}
+
 if (fs.existsSync(archiveMd)) {
   const raw = fs.readFileSync(archiveMd, 'utf8');
   const refs = [...new Set(raw.match(/\/images\/probehlo\/[A-Za-z0-9_./-]+\.webp/g) ?? [])];
   for (const ref of refs) {
     if (!fileOk(ref, 1000)) errors.push(`Archiv: obrázek public${ref} neexistuje nebo je prázdný.`);
+  }
+
+  const lines = raw.split(/\r?\n/);
+  let currentYear = '';
+  let current = null;
+  const flush = () => {
+    if (current) {
+      archiveEvents.push(current);
+      current = null;
+    }
+  };
+  for (const line of lines) {
+    const yearMatch = line.match(/^\s*-\s+year:\s*(.+)$/);
+    if (yearMatch) {
+      flush();
+      currentYear = yamlScalar(yearMatch[1]);
+      continue;
+    }
+    const titleMatch = line.match(/^\s*-\s+title:\s*(.+)$/);
+    if (titleMatch) {
+      flush();
+      current = { title: yamlScalar(titleMatch[1]), year: currentYear };
+      continue;
+    }
+    if (!current) continue;
+    const fieldMatch = line.match(/^\s+(slug|date|tag|image|alt):\s*(.+)$/);
+    if (fieldMatch) {
+      current[fieldMatch[1]] = yamlScalar(fieldMatch[2]);
+    }
+  }
+  flush();
+
+  for (const ev of archiveEvents) {
+    const where = `Archiv „${ev.title || '(bez názvu)'}“`;
+    for (const key of ['title', 'slug', 'date', 'tag', 'image', 'alt']) {
+      if (!ev[key]) errors.push(`${where}: chybí povinné pole "${key}".`);
+    }
+    if (ev.slug) {
+      if (!ARCHIVE_SLUG_RE.test(ev.slug)) {
+        errors.push(`${where}: slug "${ev.slug}" musí mít tvar "{YYYY-MM-DD}-{nazev}" nebo "{YYYY}-{nazev}" malými ASCII písmeny/čísly s pomlčkami.`);
+      } else if (archiveSlugs.has(ev.slug)) {
+        errors.push(`${where}: slug "${ev.slug}" koliduje s jinou archivní akcí nebo kurzem.`);
+      } else {
+        archiveSlugs.add(ev.slug);
+      }
+    }
+    if (ev.date) {
+      const dm = ev.date.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/);
+      const range = ev.date.match(/^(\d{1,2})\.\s*[–-]\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/);
+      const ym = ev.date.match(/^(\d{4})$/);
+      const iso = dm
+        ? `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`
+        : range
+          ? `${range[4]}-${range[3].padStart(2, '0')}-${range[2].padStart(2, '0')}`
+          : ym
+            ? ym[1]
+            : null;
+      if (!iso) {
+        errors.push(`${where}: date "${ev.date}" musí být ve tvaru "28. 11. 2026", "23.–24. 9. 2026" (nebo jen "2024").`);
+      } else {
+        if (ev.year && String(ev.year) !== iso.slice(0, 4)) {
+          errors.push(`${where}: date "${ev.date}" nesouhlasí s rokem skupiny ${ev.year}.`);
+        }
+        if (ev.slug && !ev.slug.startsWith(`${iso}-`)) {
+          errors.push(`${where}: slug "${ev.slug}" nezačíná datem "${iso}".`);
+        }
+      }
+    }
   }
 }
 
@@ -497,5 +582,5 @@ if (errors.length) {
 }
 
 console.log(
-  `✔ Validace kurzů: ${files.length} kurzů, ${topicFiles.length} témat a ${locationFiles.length} lokalit v pořádku (slug, datum, čas, časový fond, obrázky).`,
+  `✔ Validace kurzů: ${files.length} kurzů, ${archiveEvents.length} archivních akcí, ${topicFiles.length} témat a ${locationFiles.length} lokalit v pořádku (slug, datum, čas, časový fond, obrázky).`,
 );

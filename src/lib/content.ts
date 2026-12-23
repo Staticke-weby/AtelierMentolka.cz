@@ -9,10 +9,16 @@ export type PaintingEntry = CollectionEntry<'paintings'>;
 
 export interface ArchiveEvent {
   title: string;
+  slug: string;
   date: string;
   tag: string;
   image: string;
   alt: string;
+}
+
+export interface ArchiveEventEntry extends ArchiveEvent {
+  year: string;
+  topics: TopicEntry[];
 }
 
 export interface ArchiveYear {
@@ -22,6 +28,7 @@ export interface ArchiveYear {
 
 export interface ArchiveUniqueEvent {
   title: string;
+  slug: string;
   date: string;
   tag: string;
   year: string;
@@ -56,6 +63,8 @@ export interface SiteContent {
   paintings: PaintingEntry[];
   archiveYears: ArchiveYear[];
   archiveTotal: number;
+  archiveEvents: ArchiveEventEntry[];
+  archiveEventsBySlug: Map<string, ArchiveEventEntry>;
   archiveTopicsByTitle: Map<string, TopicEntry[]>;
   topicArchive: Map<string, TopicArchiveMatch>;
   topicBundles: Map<string, TopicBundle>;
@@ -105,6 +114,8 @@ function loadSiteContent(): Promise<SiteContent> {
     const archiveTotal = archiveYears.reduce((sum, y) => sum + (y.events?.length ?? 0), 0);
 
     const archiveTopicsByTitle = new Map<string, TopicEntry[]>();
+    const archiveEvents: ArchiveEventEntry[] = [];
+    const archiveEventsBySlug = new Map<string, ArchiveEventEntry>();
     const topicArchive = new Map<string, TopicArchiveMatch>();
     const topicKeywords = new Map<string, string[]>();
     const seenPerTopic = new Map<string, Set<string>>();
@@ -131,7 +142,7 @@ function loadSiteContent(): Promise<SiteContent> {
           const seen = seenPerTopic.get(topic.id)!;
           if (!seen.has(normalizedTitle)) {
             seen.add(normalizedTitle);
-            match.unique.push({ title: ev.title, date: ev.date, tag: ev.tag, year: y.year });
+            match.unique.push({ title: ev.title, slug: ev.slug, date: ev.date, tag: ev.tag, year: y.year });
           }
         }
         if (matchedTopics.length > 0) {
@@ -144,6 +155,9 @@ function loadSiteContent(): Promise<SiteContent> {
             archiveTopicsByTitle.set(normalizedTitle, matchedTopics);
           }
         }
+        const entry: ArchiveEventEntry = { ...ev, year: y.year, topics: matchedTopics };
+        archiveEvents.push(entry);
+        archiveEventsBySlug.set(ev.slug, entry);
       }
     }
 
@@ -198,6 +212,8 @@ function loadSiteContent(): Promise<SiteContent> {
       paintings,
       archiveYears,
       archiveTotal,
+      archiveEvents,
+      archiveEventsBySlug,
       archiveTopicsByTitle,
       topicArchive,
       topicBundles,

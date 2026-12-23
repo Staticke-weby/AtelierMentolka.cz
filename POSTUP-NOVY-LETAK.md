@@ -127,7 +127,7 @@ npm run build
 
 Musí projít:
 - validátor kurzů (slug/datum/čas/časový fond/obrázky/vazby),
-- `astro build` (aktuálně 61 stránek, nový kurz = +1 stránka; s novým tématem i další stránky),
+- `astro build` (aktuálně 200 stránek = 61 základních + 139 archivních detailů; nový kurz = +1 stránka; s novým tématem/lokalitou/archivní akcí i další stránky),
 - vlastní sitemapa (`dist/sitemap.xml`, počet URL odpovídá stránkám bez 404/redirectů).
 
 Při chybě validátoru build skončí před `astro build` – opravit data, neobcházet validátor.
@@ -149,7 +149,7 @@ Případně otevřít `npm run preview` a zkontrolovat desktop 1440×900 i mobil
 
 ## 8. Dokumentace, počty a nasazení
 
-1. Aktualizovat počty v `AGENTS.md` a `README.md`, pokud se změnil počet kurzů nebo stránek (např. „11 kurzů“, „61 stránek / 60 URL v sitemapě“ → nové hodnoty).
+1. Aktualizovat počty v `AGENTS.md` a `README.md`, pokud se změnil počet kurzů nebo stránek (např. „11 kurzů“, „200 stránek / 199 URL v sitemapě“ → nové hodnoty).
 2. Pokud přibylo nové pravidlo, téma nebo lokalita, doplnit i příslušnou dokumentaci (`AGENTS.md`, `README.md`).
 3. Změnu nasadit: commit + push do `main` (workflow na GitHub Pages), případně ručně spustit workflow. Workflow automaticky přepočítá i `lastmod` v sitemapě a stav kurzů 3× denně.
 4. Repozitář je `https://github.com/Staticke-weby/AtelierMentolka.cz.git` (branch `main`, GitHub Pages zapnuté – viz `AGENTS.md` § 10.2); změnu stačí commitnout a pushnout.
@@ -189,7 +189,7 @@ Po vytvoření `.md` souboru a obrázků se nový kurz po `npm run build` (nebo 
 | `/kurzy/okoli/{mesto}/` | Karta kurzu ve výpisu všech budoucích kurzů + počet termínů, `ItemList`. | všechny `upcoming` |
 | `/kurzy/okoli/` | Beze změny (rozcestník měst, ne kurzů). | – |
 | `sitemap.xml` | Přibude nová URL detailu `/kurzy/{slug}/`; při buildu se aktualizuje `lastmod`. | `scripts/generate-sitemap.mjs` |
-| `/probehlo/` | **Beze změny** – archiv je ručně vedený ze starého webu (`probehlo.md`), nové kurzy se do něj automaticky nepřidávají. | `src/content/pages/probehlo.md` |
+| `/probehlo/` | **Beze změny** – archiv je ručně vedený ze starého webu (`probehlo.md`), nové kurzy se do něj automaticky nepřidávají; každá archivní akce má vlastní detail `/kurzy/{slug}/`. | `src/content/pages/probehlo.md` |
 
 Pozn.: pokud kurz patří k tématu, je nutné ho do tématu přidat přes `series` – samotné založení kurzu téma neaktualizuje. Stejně tak pokud je potřeba nové téma, vzniká ručně podle `AGENTS.md` § 12.10.
 
@@ -208,7 +208,7 @@ Stav se počítá z pole `end` (Europe/Prague): `getEventStatus` vrátí `past`,
 | `/kurzy/okoli/{mesto}/` | Karta kurzu zmizí z výpisu budoucích kurzů (lokalita nemá sekci „Již proběhlo“); při 0 budoucích kurzech se ukáže empty-state. | při buildu |
 | `/kurzy/okoli/` | Beze změny. | – |
 | `sitemap.xml` | Detail kurzu v sitemapě **zůstává** (stránka stále existuje); aktualizuje se `lastmod` při buildu. | při buildu |
-| `/probehlo/` (archiv) | **Nemění se automaticky** – je to ruční archiv starého webu (`probehlo.md`). Pokud chce klient proběhlý kurz přidat i sem, musí se ručně doplnit obrázek do `public/images/probehlo/{rok}/` a záznam do `probehlo.md`. | ručně |
+| `/probehlo/` (archiv) | **Nemění se automaticky** – je to ruční archiv starého webu (`probehlo.md`). Pokud chce klient proběhlý kurz přidat i sem, musí se ručně doplnit obrázek do `public/images/probehlo/{rok}/` a záznam do `probehlo.md` včetně `slug` (`{YYYY-MM-DD}-{ascii}`); vlastní stránka `/kurzy/{slug}/` se pak vygeneruje sama. | ručně |
 
 **Související přechod – uzávěrka rezervací (`bookingDeadline < now`):** karta na `/kurzy/` (i jinde) okamžitě klientsky přepne štítek na „Rezervace uzavřeny“ a CTA na „Detail“; detail přepne na `.booking-box--closed` („Uzávěrka přihlášek už proběhla“, e-mail na dotaz) a JSON-LD `offers.validThrough` se propíše při nejbližším buildu.
 

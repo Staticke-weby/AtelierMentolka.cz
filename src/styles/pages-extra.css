@@ -554,6 +554,137 @@
   font-weight: 690;
 }
 
+/* Archivní karta – odkaz na detail akce */
+.archive-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.archive-card h3 a:hover,
+.archive-card h3 a:focus-visible {
+  color: var(--teal-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* Detail archivní akce (/kurzy/{slug}/) */
+.archive-detail__back {
+  margin-top: 16px;
+}
+
+.archive-detail__back .link-arrow {
+  font-size: 0.86rem;
+}
+
+.archive-detail__offer .event-topics {
+  margin-top: 28px;
+}
+
+.archive-detail__empty {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid rgba(27, 41, 39, 0.08);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.archive-detail__empty a {
+  color: var(--teal-700);
+  font-weight: 680;
+}
+
+.archive-detail__follow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.archive-detail__follow > .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--teal-700);
+}
+
+.archive-detail__follow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--teal-700);
+  font-weight: 680;
+}
+
+.archive-related-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archive-related-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  height: 100%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(27, 41, 39, 0.08);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.archive-related-item:hover,
+.archive-related-item:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--teal-400);
+  box-shadow: var(--shadow-card);
+}
+
+.archive-related-item__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.archive-related-item__title {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.archive-related-item .tag {
+  font-size: 0.62rem;
+  padding: 0.28em 0.66em;
+}
+
+.topic-archive__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.topic-archive__name a:hover,
+.topic-archive__name a:focus-visible {
+  color: var(--teal-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
 /* ---------- Napsali o nás ---------- */
 
 .press-page {
@@ -1352,6 +1483,10 @@
 
   .archive-card h3 {
     font-size: 0.96rem;
+  }
+
+  .archive-related-list {
+    grid-template-columns: 1fr;
   }
 
   .press-card__body {

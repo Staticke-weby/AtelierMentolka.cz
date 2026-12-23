@@ -128,6 +128,7 @@ Pro opakující se témata z popisů kurzů a archivu existuje **22 stránek** `
 - **`series[]`** = přesné `series` kurzů z `events/*.md`, které se na stránce mají zobrazit (aktuální karty, proběhlé řádky a automatický seznam „Co se na kurzech naučíte“ z jejich `learn`). **`archiveKeywords[]`** = slova pro vyhledání souvisejících akcí v `probehlo.md` (normalizovaně bez diakritiky, jako podřetězec názvu; volte specifická slova).
 - Stránka automaticky staví: aktuální nabídku (nebo empty-state s CTA na `/kurzy/` a WhatsApp), sekci „Již proběhlo“, obsah tématu, bullety z kurzů, archivní box se **všemi** unikátními tituly, postranní odkazy na `/kurzy/` a kategorie, blok **„Mohlo by se vám líbit“** (`related` + automatické zpětné odkazy), `WhatsAppCta`, `Faq` a JSON-LD (`CollectionPage`, `ItemList`, `FAQPage`, `BreadcrumbList`).
 - **Archiv `/probehlo/`** páruje každou akci přes `archiveKeywords` (předpočítané jednou v `src/lib/content.ts`) a u odpovídajících karet zobrazuje chipy „Téma:“ s odkazy na témata – jedna akce může mít víc témat. Témata a archiv jsou tak prolinkované obousměrně.
+- **Každá archivní akce má trvalou stránku `/kurzy/{slug}/`** (`slug` je uložený v `probehlo.md`): nahoře „Proběhlo“, datum, celý plakát, CTA na WhatsApp a aktuální kurzy, pod tím 3 karty aktuální nabídky, témata, další archivní akce a Facebook. Odkazy vedou z karet `/probehlo/` i z archivního výpisu témat; 2027+ kurzy si nechávají své slugy `{series}-{YYYY-MM-DD}-{HHmm}`. Podrobně viz `AGENTS.md` § 4.5.
 - Nové téma: založte `src/content/topics/{slug}.md` podle vzoru, vyplňte `series` a `archiveKeywords`, `npm run validate` + `npm run build`. Nový ročník kurzu se do existujícího tématu propíše sám přes `series`. Podrobně viz `AGENTS.md` § 4.6 a § 12.10.
 
 ### Lokální landing stránky (dojezd z okolí)
@@ -146,7 +147,7 @@ Pro lokální SEO existují stránky `/kurzy/okoli/[mesto]/` v `src/content/loca
 - `o-nas.md`, `kontakt.md`, `napsali-o-nas.md`, `spolupracujeme.md`, `storno.md`, `gdpr.md` – frontmatter `data` + text v Markdownu. (`/rezervace/` je přímý redirect na Reservanto v `astro.config.mjs`.) V `napsali-o-nas.md` má každý článek `kind` (`article`/`video`/`print`), `url` jen když odkaz na článek skutečně funguje (HTTP 200; u `print` zůstává sken bez odkazu; nefunkční původní odkaz (např. Infacek.cz 404 nebo kdykoli později Kladenské listy) = bez `url`/`linkLabel`, karta jen zmíní zdroj („Kladenské listy“ / „Infacek.cz“) bez odkazu), případně `galleryUrl` + `galleryLabel` pro funkční fotogalerii akce, a vždy `image` v `public/images/napsali-o-nas/` + `imageAlt`. Ve `spolupracujeme.md` má každý partner `logo` v `public/images/spolupracujeme/` (loga z původního webu + typografické wordmarky pro partnery bez dostupného loga); validátor hlídá existenci loga u všech partnerů.
 - `src/content/categories/*.md` – texty a SEO rozcestníků témat.
 - `src/content/paintings/*.md` – obrazy (cena, rozměry, obrázek, popis).
-- Archiv `probehlo.md` – `data.years[].events[]` (title, date, tag, image, alt). Fotky jsou v `public/images/probehlo/{rok}/`.
+- Archiv `probehlo.md` – `data.years[].events[]` (title, slug, date, tag, image, alt). Fotky jsou v `public/images/probehlo/{rok}/`. Každý záznam má vlastní detail `/kurzy/{slug}/`.
 
 Po každé změně spusťte `npm run build` – proběhne validace obsahu, `astro build` a generování sitemapy. Typovou kontrolu `astro check` lze v případě potřeby spustit dočasně (`npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`); není součástí minimálního buildu.
 
@@ -187,8 +188,8 @@ Workflow běží také 3× denně (03:00, 11:00 a 21:00 UTC), takže se automati
 ## Kontrola před nasazením
 
 ```bash
-npm run validate  # validace kurzů, témat a lokalit
-npm run build     # 61 stránek (60 v sitemapě + 404) + vlastní sitemapa + 24 redirectů
+npm run validate  # validace kurzů, archivních akcí, témat a lokalit
+npm run build     # 200 stránek (199 v sitemapě + 404) + vlastní sitemapa + 24 redirectů
 npm run preview   # ruční kontrola
 ```
 

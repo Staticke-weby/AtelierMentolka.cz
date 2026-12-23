@@ -210,7 +210,7 @@ const schema = [
                 {archiveShown.map((ev) => (
                   <li class="topic-archive__item">
                     <span class="tag tag--mint">{ev.tag}</span>
-                    <span class="topic-archive__name">{ev.title}</span>
+                    <span class="topic-archive__name"><a href={`/kurzy/${ev.slug}/`}>{ev.title}</a></span>
                     <span class="topic-archive__date">{ev.date}</span>
                   </li>
                 ))}

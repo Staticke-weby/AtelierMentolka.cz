@@ -85,7 +85,7 @@ const schema = [
                   </a>
                   <div class="archive-card__body">
                     <p class="archive-card__meta"><span class="tag tag--mint">{event.tag}</span><span>{event.date}</span></p>
-                    <h3>{event.title}</h3>
+                    <h3><a href={`/kurzy/${event.slug}/`}>{event.title}</a></h3>
                     {eventTopics.length > 0 && (
                       <p class="archive-card__topics">
                         <span class="archive-card__topics-label">Téma:</span>

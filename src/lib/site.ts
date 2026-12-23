@@ -387,6 +387,38 @@ export function mailtoForEvent(event: EventEntry): string {
   return `mailto:${d.bookingEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** Zkrátí text na hranici slova na maximální délku (bez přidání výpustky). */
+function truncateAtWord(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const slice = text.slice(0, maxLen + 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const base = lastSpace > 0 ? slice.slice(0, lastSpace) : text.slice(0, maxLen);
+  return base.replace(/[\s,.;:–—-]+$/, '').trimEnd();
+}
+
+/** SEO titulek archivní akce (max. 68 znaků, s rokem/datem a značkou, případně zkráceným názvem). */
+export function archiveSeoTitle(title: string, year: string, date?: string): string {
+  const max = 68;
+  const stamp = date ?? year;
+  const suffix = ` (${stamp}) | Atelier Mentolka`;
+  if (title.length + suffix.length <= max) return `${title}${suffix}`;
+  const withBrand = ' | Atelier Mentolka';
+  if (!date && title.length + withBrand.length <= max) return `${title}${withBrand}`;
+  const room = max - suffix.length - 1;
+  return `${truncateAtWord(title, room)}…${suffix}`;
+}
+
+/** Unikátní popisek archivní akce (70–175 znaků) – vychází z názvu, tagu a data. */
+export function archiveSeoDescription(title: string, tag: string, date: string): string {
+  const prefix = 'Akce „';
+  const when = /^\d{4}$/.test(date) ? `v roce ${date}` : date;
+  const suffix = `“ (${tag}) proběhla ${when} v Atelieru Mentolka. Plakát a aktuální kurzy najdete na webu.`;
+  const max = 175;
+  const room = max - prefix.length - suffix.length - 1;
+  const safeTitle = title.length <= room ? title : `${truncateAtWord(title, room)}…`;
+  return `${prefix}${safeTitle}${suffix}`;
+}
+
 /** Strip trailing slash etc. for canonical URLs. */
 export function canonicalUrl(pathname: string, base: URL | string): string {
   const baseUrl = typeof base === 'string' ? new URL(base) : base;

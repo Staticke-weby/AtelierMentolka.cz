@@ -8,7 +8,7 @@ Tento soubor je primární „paměť projektu“ pro vývojáře, správce obsa
 > `AGENTS.md` = detailní manuál, rozhodnutí, zkušenosti, runbooky a checklisty.
 > Při změně postupů udržuj oba soubory v souladu.
 
-Poslední aktualizace: **21. 12. 2026** (verze webu 2.0.0, stav: kód v repozitáři na GitHubu, GitHub Pages zapnuté a první deploy proběhl; čeká se na změnu DNS z původního Google Sites na GitHub Pages).
+Poslední aktualizace: **23. 12. 2026** (verze webu 2.0.0, stav: kód v repozitáři na GitHubu, GitHub Pages zapnuté a první deploy proběhl; čeká se na změnu DNS z původního Google Sites na GitHub Pages; všechny archivní akce mají vlastní stránky `/kurzy/{slug}/`).
 
 ---
 
@@ -158,6 +158,7 @@ OG obrázek               = /images/og/{slug}.jpg
 ```
 
 - **`series`** = stabilní klíč typu kurzu napříč ročníky, malá písmena bez diakritiky, pomlčky (např. `zimni-venec`, `zazitkova-mozaika`, `liceni-a-pece-o-plet`, `olejovy-parfem-a-rollon`). Je to základ slugu. U jednorázové akce zvol nový `series` (klidně podle názvu) a dodrž formát.
+- **Archivní akce z `probehlo.md`** mají vlastní trvalý `slug` uložený přímo v `probehlo.md`: `{YYYY-MM-DD}-{ascii-název}` (u akcí, kde je znám jen rok, `{YYYY}-{ascii-název}`; při kolizi stejného názvu i data `-2`). Jejich URL je `/kurzy/{slug}/` – stejný namespace jako kurzy, ale bez `series` a času, protože archivní data je neobsahují. Slug se po zveřejnění nemění.
 - **`YYYY-MM-DD`** = datum začátku kurzu v Europe/Prague, **`HHmm`** = čas začátku (24h, např. `0900`, `1400`, `1700`). Dva termíny v jeden den se liší časem: `zimni-venec-2027-11-27-0900` a `zimni-venec-2027-11-27-1400`. Dva různé kurzy ve stejný den mají různý `series`.
 - **Název série versus název kurzu:** `series` je technický klíč (neměnit svévolně, i když se název kurzu meziročně upraví – např. „Zimní věnec“ → „Adventní věnec“ může zůstat `series: zimni-venec`, pokud jde stále o stejný typ kurzu). Oficiální `title` je vždy podle aktuálního plakátu, `headline` náš hezký název (může se meziročně lišit).
 - **Stejný název, dva termíny v jeden den:** dva `.md` soubory se stejným `title`/`headline`, odlišným slugem (čas) a **každý vlastní plakát/OG soubor**. Pokud je plakát vizuálně stejný, zkopíruj ho pod oba slugy – nikdy nesdílet jeden soubor mezi termíny (při změně jednoho by se změnil i druhý).
@@ -263,11 +264,11 @@ Node: ověřeno na **Node 24.14.1**, npm 11.11.0, Windows 11 (PowerShell). Workf
    │  └─ schema.ts               # generátory JSON-LD
    ├─ components/
    │  ├─ Header.astro, Footer.astro
-   │  ├─ EventCard.astro, EventRow.astro
+   │  ├─ EventCard.astro, EventRow.astro, EventDetail.astro, ArchiveEventDetail.astro
    │  ├─ WhatsAppCta.astro, Faq.astro, PageHero.astro, Breadcrumbs.astro, Icon.astro
    ├─ pages/
    │  ├─ index.astro
-   │  ├─ kurzy/index.astro, kurzy/[slug].astro, kurzy/temata/[kategorie].astro, kurzy/okoli/index.astro, kurzy/okoli/[mesto].astro, temata/[slug].astro
+   │  ├─ kurzy/index.astro, kurzy/[slug].astro (router detailů kurzů i archivních akcí), kurzy/temata/[kategorie].astro, kurzy/okoli/index.astro, kurzy/okoli/[mesto].astro, temata/[slug].astro
    │  ├─ pronajem.astro, oslavy.astro, obrazy.astro, whatsapp.astro
    │  ├─ o-nas.astro, kontakt.astro, probehlo.astro, napsali-o-nas.astro,
    │  │   spolupracujeme.astro, storno.astro, gdpr.astro, 404.astro, version.json.ts (endpoint /version.json)
@@ -292,7 +293,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 1. `src/content.config.ts` definuje 6 kolekcí (`events`, `categories`, `paintings`, `pages`, `topics`, `locations`) přes `glob` loader.
 2. **Jediný vstupní bod k obsahu je `getSiteContent()` v `src/lib/content.ts`** – stránky už nevolají `getCollection` přímo (kolekce načte jen tento modul) a jen si vyzvednou `entry` z `pagesById` / `events` / `topics` / `locations`… a `render(entry)` pro Markdown tělo. `content.ts` v produkčním buildu načte kolekce jednou (paralelně) a předpočítá:
    - seřazené `events` + `upcomingEvents` / `pastEvents` a mapy `eventsById`, `categoriesById`, `topicsById`, `locationsById`, `pagesById`,
-   - archiv (`archiveYears`, `archiveTotal`) a párování archivních titulů na témata (`archiveTopicsByTitle`, `topicArchive` s počty a unikátními tituly),
+   - archiv (`archiveYears`, `archiveTotal`, `archiveEvents`, `archiveEventsBySlug`) a párování archivních titulů na témata (`archiveTopicsByTitle`, `topicArchive` s počty a unikátními tituly se slugem),
    - pro každé téma balík `topicBundles` (kurzy podle `series`, aktuální/proběhlé, `learn`, kategorie), `topicRelated` (explicitní `related` + zpětné odkazy) a `topicsBySeries`,
    - výsledek se v buildu sdílí mezi všemi stránkami (`Promise` cache), takže se nepočítá 22× pro témata ani 139× pro archiv; **v dev serveru se načítá čerstvě**, aby se změny v Markdownu projevily okamžitě.
 3. `src/lib/site.ts` poskytuje:
@@ -302,7 +303,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
    - `BUILD_ID` (přes Vite `define` `__BUILD_ID__`; viz bod 8).
    - **Optimalizace:** `Intl` formátovače (ceny, data, čas, rok) jsou vytvořené jednou na modulu; v buildu je `getNow()` fixní (`BUILD_NOW`), takže všechny stránky vidí stejný stav a odvozená data akcí se počítají jen jednou. V dev serveru je čas živý.
 4. `BaseLayout.astro` přijímá `title`, `description`, `ogImage`, `ogImageAlt`, `ogType`, `noindex`, `schema` (objekt nebo pole objektů); řeší tokeny `{year}`, vykreslí kompletní meta/OG/Twitter značky (z `imageMeta.ts` i rozměry/typ obrázku) a JSON-LD.
-5. `src/pages/kurzy/[slug].astro` generuje statické detailní stránky přes `getStaticPaths()`.
+5. `src/pages/kurzy/[slug].astro` je tenký router – v `getStaticPaths()` spojí `events` (11 detailů kurzů) a `archiveEvents` (139 archivních akcí) a podle `kind` vykreslí `EventDetail.astro` (kurz vč. proběhlých) nebo `ArchiveEventDetail.astro` (archivní akce).
 6. `src/scripts/main.ts` se načítá v `BaseLayout` po stránce; obsluhuje reveal animace, klientskou archivaci skončených akcí, uzavření rezervací po `bookingDeadline`, ročníkový fallback `[data-year]` a kontrolu nové verze webu (viz bod 8).
 7. Komponentní skripty (Header, filtry v `/kurzy/`, archivní filtr v `/probehlo/`) a sdílený modul `src/scripts/lightbox.ts` (galerie `/pronajem/`, `/oslavy/`, archiv `/probehlo/`, články `/napsali-o-nas/`) jsou bundlované Astrem – lightbox je jeden společný chunk, ne kopie v každé stránce.
 8. **Verze buildu a auto-reload po nasazení:** `astro.config.mjs` vytvoří `buildId` (v CI `GITHUB_RUN_ID` + `GITHUB_RUN_ATTEMPT`, lokálně čas startu) a přes Vite `define` ho vloží jako `__BUILD_ID__`; `src/lib/site.ts` ho exportuje jako `BUILD_ID`. `BaseLayout` ho zapíše do `<html data-build-id="…">` a statický endpoint `src/pages/version.json.ts` generuje `/version.json` se stejnou hodnotou. `src/scripts/main.ts` po načtení (1,5 s), při návratu na kartu (`visibilitychange`), fokusu, `pageshow` z bfcache a jednou za minutu fetchuje `/version.json` s `cache: 'no-store'`; když se `buildId` liší, přesměruje na stejnou URL s `?_v={buildId}` (obejde cache HTML) – po načtení se `_v` z adresy uklidí přes `history.replaceState` a proti smyčce chrání `sessionStorage` (`mentolka-reloaded-for-build`).
@@ -313,7 +314,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 | --- | --- | --- |
 | `/` | Homepage | `src/pages/index.astro` + `pages/home.md` |
 | `/kurzy/` | Seznam kurzů, filtry, archiv proběhlých | `kurzy.md` |
-| `/kurzy/[slug]/` | Detail kurzu (11 stránek) | `events/*.md`; slug = `{series}-{YYYY-MM-DD}-{HHmm}` = název souboru |
+| `/kurzy/[slug]/` | Detail kurzu (11 stránek) + detail archivní akce (139 stránek) | `events/*.md` (slug = `{series}-{YYYY-MM-DD}-{HHmm}` = název souboru) a archivní položky z `probehlo.md` (slug = `{YYYY-MM-DD}-{ascii-název}`, výjimečně `{YYYY}-{ascii-název}`; uloženo v `probehlo.md`) |
 | `/kurzy/temata/tvoreni/`, `/krasa/`, `/kuchyne/` | SEO rozcestníky kategorií | `categories/*.md` |
 | `/kurzy/okoli/` | Rozcestník dojezdu z okolních měst | `pages/okoli.md` + `locations/*.md` |
 | `/kurzy/okoli/[mesto]/` | Lokální landing stránky pro 10 měst v dojezdu (Slaný, Kladno, Praha, …) | `locations/*.md`; slug = název souboru, stabilní bez roku; rok v H1/title/meta řeší `{year}` |
@@ -321,7 +322,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 | `/pronajem/` | Pronájem prostoru, ceník, galerie, FAQ | `pronajem.md` |
 | `/oslavy/` | Dětské oslavy, balíčky, doprovodný program, galerie | `oslavy.md` |
 | `/obrazy/` | Obrazy k prodeji | `obrazy.md` + `paintings/*.md` |
-| `/probehlo/` | Archiv 2022–2026, filtr roků, lightbox | `probehlo.md` |
+| `/probehlo/` | Archiv 2022–2026, filtr roků, lightbox; karty odkazují na detaily `/kurzy/{slug}/` | `probehlo.md` |
 | `/o-nas/` | Příběh, projekty | `o-nas.md` |
 | `/napsali-o-nas/` | Média a články | `napsali-o-nas.md` |
 | `/spolupracujeme/` | Partneři | `spolupracujeme.md` |
@@ -348,7 +349,7 @@ Pozn.: složka `_src/` (původní scrapované HTML, stažené originály, pomocn
 
 Při přejmenování libovolné stránky nebo event slugu (např. přesun termínu) přidej přesměrování sem. Cesty jsou root-relative (`/…`), protože web běží na vlastní doméně v rootu.
 
-Build: **61 stránek** (60 URL v sitemapě + 404) + 24 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů + `/rezervace/` na Reservanto).
+Build: **200 stránek** (199 URL v sitemapě + 404) + 24 redirect HTML stránek (13 starých URL webu + 10 původních krátkých slugů kurzů + `/rezervace/` na Reservanto).
 
 ---
 
@@ -490,13 +491,16 @@ Schéma je záměrně volné: `title`, `seoTitle?`, `seoDescription?`, `updated?
 
 ### 4.5 Archiv `probehlo.md`
 
-- `data.years[]` = sestupné roky (2026 → 2022), každý `{ year, events[] }`; event = `{ title, date, tag, image, alt }`.
+- `data.years[]` = sestupné roky (2026 → 2022), každý `{ year, events[] }`; event = `{ title, slug, date, tag, image, alt }`.
+- **`slug` je povinný a trvalý** – tvar `{YYYY-MM-DD}-{ascii-název}` (případně `{YYYY}-{ascii-název}` u akcí, kde je znám jen rok; při kolizi stejného názvu i data `-2`). URL detailu = `/kurzy/{slug}/`. Slug se nesmí měnit (validátor hlídá unikátnost napříč archivem i kurzy, shodu data/roku a existenci obrázku).
+- **Každá archivní akce má vlastní stránku** `/kurzy/{slug}/` (`ArchiveEventDetail.astro`): nahoře štítek „Proběhlo“, název, datum, místo, plakát celý (klik → plná velikost), CTA „Hlídat nový termín“ (WhatsApp) a „Aktuální kurzy a akce“; pod tím aktuální nabídka (přednostně stejné téma, 3 karty), chipy témat, odkaz na Facebook, další archivní akce k tématu, WhatsApp CTA. SEO: unikátní title/description (`archiveSeoTitle`/`archiveSeoDescription` v `site.ts`, max. 68/175 znaků), canonical, OG z plakátu (WebP), JSON-LD `BreadcrumbList` + `WebPage` (bez `Event` – proběhlé akce).
+- Prolinkování: karty na `/probehlo/` mají nadpis jako odkaz na detail (obrázek dál otvírá lightbox); výpis v tématech (`topic-archive`) odkazuje názvem na detail; detail odkazuje zpět na `/probehlo/`, témata a aktuální kurzy. Sitemapa nové stránky bere automaticky.
 - Obrázky: `public/images/probehlo/{rok}/{index:02d}.webp` (indexy 00…N podle pořadí na starém webu; prázdné tyrkysové placeholdery byly odstraněny: 2026/28, 2025/28, 2024/25, 2023/45, 2022/13).
 - Počty: 2026 = 28, 2025 = 28, 2024 = 25, 2023 = 45, 2022 = 13 → **139**.
 - Stránka: výchozí filtr = nejnovější rok (`defaultYear`), tlačítka „Všechny roky“ + roky; karty jsou v CSS gridu (5/4/3/2 sloupce) – **nepoužívat CSS `columns`**, rozházelo by chronologické pořadí. Lightbox je `<dialog>`.
 - Tagy: `Kurz`, `Workshop`, `Večírek`, `Vernisáž`, `Přednáška`, `Povídání`, `Oslava`, `Prodejní akce`, `Akce pro děti`, `Jiné`.
 - Rok 2024 na starém webu obsahoval i odkazy na Facebook videa/fotoreporty bez obrázků – ty v archivu nejsou (nelze je stáhnout ze starého webu). Stejně tak 2025/2026 obsahují pouze to, co bylo na stránkách `proběhlo/akce-v-mentolce-*`.
-- Přidání dalšího ročníku: nakopíruj obrázky do `public/images/probehlo/{rok}/`, přidej objekt roku na začátek `years` v `probehlo.md`; filtr se vytvoří sám.
+- **Přidání nové archivní akce:** nakopíruj obrázek do `public/images/probehlo/{rok}/{index:02d}.webp`, přidej záznam do `probehlo.md` včetně `slug` (`{YYYY-MM-DD}-{ascii-název}`) a `alt`; detail stránka i odkaz z archivu/témat se vygenerují samy. Filtr roků se vytvoří sám.
 
 ### 4.6 Kolekce `topics` – ročníkové landing stránky (`src/content/topics/*.md`)
 
@@ -521,7 +525,7 @@ Schéma v `src/content.config.ts`:
 6. `WhatsAppCta` s tématickým textem a `Faq` (pokud je `faq` neprázdné).
 JSON-LD: `BreadcrumbList` + `CollectionPage` + `ItemList` (aktuální termíny) + `FAQPage` (odpovědi bez HTML).
 
-**Zpětné prolinkování z archivu:** párování archivních akcí na témata podle `archiveKeywords` se předpočítá jednou v `src/lib/content.ts` (`archiveTopicsByTitle`, `topicArchive`). `/probehlo/` i témata pak jen čtou hotový výsledek (žádné opakované načítání a normalizování 139 akcí na každé stránce). Akce, která odpovídá alespoň jednomu tématu, zobrazí v kartě archiv chipy **„Téma: …“** s odkazy na `/temata/{slug}/` (jedna akce může patřit k více tématům – např. jarní věnec → věnce + jarní tvoření). Témata naopak zobrazují všechny své archivní tituly; tím je prolinkování obousměrné. Akce bez tématu (prodeje, oslavy, jednorázové přednášky apod.) zůstávají jen v archivu.
+**Zpětné prolinkování z archivu:** párování archivních akcí na témata podle `archiveKeywords` se předpočítá jednou v `src/lib/content.ts` (`archiveTopicsByTitle`, `topicArchive`). `/probehlo/` i témata pak jen čtou hotový výsledek (žádné opakované načítání a normalizování 139 akcí na každé stránce). Akce, která odpovídá alespoň jednomu tématu, zobrazí v kartě archiv chipy **„Téma: …“** s odkazy na `/temata/{slug}/` (jedna akce může patřit k více tématům – např. jarní věnec → věnce + jarní tvoření), nadpis karty odkazuje na detail `/kurzy/{slug}/`. Témata naopak zobrazují všechny své archivní tituly s odkazy na detaily; tím je prolinkování obousměrné. Akce bez tématu (prodeje, oslavy, jednorázové přednášky apod.) zůstávají jen v archivu (a mají také vlastní detail).
 
 **Chování ročníku (`{year}`):** helpery `getPragueYear`, `resolveYearTokens`, `renderYearHtml`, `resolveYearTokensHtml` v `src/lib/site.ts`. Při buildu se `{year}` nahradí aktuálním rokem v Europe/Prague; v H1/leadu/FAQ se rok vykreslí jako `<span data-year>`, `<title>` a meta s tokenem nesou `data-year`. `BaseLayout` přidá `<html data-build-year="…">`; `main.ts` po načtení zkontroluje, zda se pražský rok liší od build roku, a v takovém případě přepíše `<span data-year>`, `title` i meta s `data-year`. Pro crawlery, JSON-LD a sitemapu je rozhodující build – workflow běží 3× denně, takže po Novém roce se rok přepočítá během pár hodin. Slug tématu **nikdy neměň podle roku**.
 
@@ -624,6 +628,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 | `eventSchema(event, eventUrl, categoryName)` | detail kurzu, jen pokud `!isPast` | `name` = oficiální `title`, `alternateName` = `headline` (pokud se liší), `startDate/endDate` ISO UTC, `location` Place, `organizer @id`, `performer` Person, `offers` (price, CZK, `InStock`/`SoldOut`, url, `validThrough` = `bookingDeadline` pokud je); `maximumAttendeeCapacity` je odstraněno, pokud undefined; `keywords` = join `keywords` |
 | `productSchema(painting, productUrl)` | `/obrazy/` (pro každý obraz) | `Product` + `Offer` (CZK, `InStock`/`SoldOut`, `seller @id`) |
 | `itemListSchema(name, items)` | home (6 nejbližších), `/kurzy/`, témata | názvy položek = `eventHeadline(e)` |
+| `/kurzy/[slug]/` (archivní akce) | `BreadcrumbList` + `WebPage` (s `primaryImageOfPage` plakátu) | `ArchiveEventDetail.astro`; `Event` se u proběhlých nevkládá, OG z plakátu |
 | inline `Service` | pronajem, oslavy | `AggregateOffer` lowPrice/highPrice, `provider @id` |
 | inline `AboutPage`, `ContactPage`, `CollectionPage`, `WebPage` | o-nas, kontakt, probehlo, napsali-o-nas, spolupracujeme, rezervace, storno, gdpr | jednoduché doplňky |
 | inline `CollectionPage` + `breadcrumbSchema` + `itemListSchema` + `faqSchema` | `/temata/[slug]/` | `CollectionPage` s `@id` `#webpage`, `isPartOf` `#website`, `keywords`; `ItemList` aktuálních termínů tématu; `FAQPage` s odpověďmi bez HTML |
@@ -739,7 +744,7 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
 
 ### 9.1 Co dělat vždy po změně
 
-1. `npm run validate` (validace kurzů, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (61 stránek, 60 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
+1. `npm run validate` (validace kurzů, archivních akcí, témat a lokalit – slug/datum/čas/obrázky/ročníky) a `npm run build` – musí projít validace, `astro build` (200 stránek, 199 v sitemapě) i vlastní sitemapa; typová kontrola `astro check` není v minimálních závislostech (při větší změně lze dočasně `npm i --no-save @astrojs/check typescript`, `npx astro check`, pak `npm prune`).
 2. `npm run preview` a ruční kontrola na `http://127.0.0.1:4321`:
    - desktop 1440×900 i mobil 390×844 (DevTools nebo Playwright),
    - žádné vodorovné scrollování na mobilu,
@@ -750,7 +755,8 @@ Interní prolinkování: lokality jsou na `/kurzy/` (chipy „Dojezd z okolí“
    - kurzy s `bookingDeadline` mají na kartě „Rezervace do …“, v hero i boxu „Rezervace otevřeny do …“ a v JSON-LD `offers.validThrough`; po uzávěrce (test s datem v minulosti) štítek „Rezervace uzavřeny“, CTA „Detail“ a `.booking-box--closed` místo rezervace,
    - oficiální název + headline na detailu,
    - témata `/temata/…`: H1/title/description obsahují aktuální rok, aktuální termíny se zobrazují podle `series` (nebo empty-state), archivní box má všechny unikátní tituly, blok „Mohlo by se vám líbit“ obsahuje relevantní témata (a vzájemně se zobrazují), pod tématem jsou chipy lokalit s dojezdem, FAQ i JSON-LD sedí a vedou na `/kurzy/` a WhatsApp,
-   - archiv `/probehlo/`: každá karta příslušná k tématu má chipy „Téma:“ odkazující na `/temata/{slug}/` (jedna akce může mít více témat), lightbox funguje a filtr roků zůstává funkční,
+   - archiv `/probehlo/`: každá karta má odkaz na detail `/kurzy/{slug}/`, příslušná k tématu má chipy „Téma:“ odkazující na `/temata/{slug}/` (jedna akce může mít více témat), lightbox funguje a filtr roků zůstává funkční,
+   - archivní detaily `/kurzy/{slug}/`: nahoře „Proběhlo“, datum, plakát celý, CTA WhatsApp + aktuální kurzy, pod tím 3 karty aktuální nabídky, chipy témat, další archivní akce, Facebook, WhatsApp CTA; canonical, OG z plakátu, `BreadcrumbList` + `WebPage` (bez `Event`), odkaz zpět na `/probehlo/`; karty v tématech odkazují na detaily,
    - lokality `/kurzy/okoli/…`: H1/title/description obsahují město a aktuální rok, karty dojezdu (min/km/trasa), adresa + navigace, parkování, aktuální kurzy, chips témat, obsah + blízké obce, FAQ, JSON-LD (`LocalBusiness`, `CollectionPage`, `ItemList`, `FAQPage`) a zpětné odkazy na `/kurzy/`, `/kurzy/okoli/` a témata,
    - všechny stránky mají canonical, robots a kompletní OG/Twitter meta včetně `og:image:width/height/type/alt` a `twitter:image:alt`,
    - e-mail lektorky vidět + předvyplněný mail (zkontroluj `mailto:` v odkazu),
@@ -776,7 +782,7 @@ Byl spuštěn dočasný Playwright skript (`playwright-core` + nainstalovaný Ch
 - žádné `[data-reveal]` viditelné prvky se `opacity: 0`,
 - interakce: filtr kurzů (`kuchyne` → jen karty kategorie `kuchyne`), archiv výchozí rok 2026, přepnutí na 2022 (13 karet), lightbox na `/pronajem/` se otevře a dá se zavřít, dropdown se otevře, mobilní menu se otevře/zavře a nastaví `body.menu-open`.
 
-Výsledek posledního běhu: **No issues found** na 60 indexovatelných stránkách (0 problémů: title/description délky, canonical, robots, OG/Twitter meta včetně rozměrů, JSON-LD, H1, alt texty, odkazy na obrázky), **4 678 interních odkazů bez 404**, archiv 139 karet s 131 prolinkovanými na témata a namátkový Playwright audit 16 rout × 2 viewporty (desktop 1440×900, mobil 390×844 – archiv, témata s blokem „Mohlo by se vám líbit“, lokality, `/kurzy/`, `/kontakt/`) bez chyb konzole a bez horizontálního overflow. Po větší úpravě designu doporučuji projít kompletní 60-routový vizuální audit znovu.
+Výsledek posledního běhu (23. 12. 2026): **0 problémů na archivních stránkách** – 139 nových detailů `/kurzy/{slug}/` (title 25–68 znaků, description 70–175, canonical, OG/Twitter včetně rozměrů z plakátu, `BreadcrumbList` + `WebPage` bez `Event`, 1× H1, alt texty), 0 rozbitých interních odkazů v 224 HTML souborech, sitemapa 199 URL; Playwright audit (desktop 1440×900, mobil 390×844) bez chyb konzole a bez horizontálního overflow na `/probehlo/`, archive detailech (vč. nejdelšího názvu a roku-only data), tématu a `/kurzy/`; filtr roků (výchozí 2026 = 28 karet, 2022 = 13), 139 odkazů z archivu na detaily a lightbox fungují. Po větší úpravě designu doporučuji projít kompletní vizuální audit znovu.
 
 Poznámky k auditu:
 - Skryté roky v archivu se při vynucení `eager` nenačítají – ignoruj obrázky uvnitř `[hidden]`, jinak dostaneš falešné „broken images“.
@@ -786,7 +792,7 @@ Poznámky k auditu:
 - **Test klientské archivace (bez čekání na reálný čas):** přes Playwright `page.route` přepiš v HTML odpovědi `/kurzy/` první výskyt `data-event-card="upcoming" data-event-end="<timestamp>"` na `1000`, načti stránku a ověř, že karta zmizela z `[data-upcoming-grid]`, v `[data-past-rows]` přibyl řádek s textem „Proběhlo“ (title, datum/čas, lektorka, cena, odkaz) a `[data-events-count]` se přepočítal; klikni na filtr `kuchyne` a ověř, že řádek v proběhlých zůstal. Na homepage přepiš stejně `data-event-end` u `.home-hero__next` a první karty – hero karta se skryje, první karta zmizí a zůstane další kurz. (Výsledek testu v `data-event-end=1000` zobrazí datum 1. 1. 1970 – je to jen testovací artefakt.) Pozn.: při testu proti `astro dev` mohou v konzoli být chyby Vite HMR websocketu (`ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS`) – nejsou to chyby aplikace.
 - **Test uzávěrky rezervací (`bookingDeadline`):** na kartách přepiš v odpovědi `/kurzy/` první `data-booking-deadline="<timestamp>"` na `1000` – karta zůstane v gridu (počet 7), štítek se změní na „Rezervace uzavřeny“ (`.event-card__badge--closed`), chip „Rezervace do …“ se skryje a CTA zůstane „Detail“; box zůstane viditelný. Pro detail ověř stav tak, že dočasně přepíšeš `bookingDeadline` v `.md` na datum v minulosti (dev server HMR) nebo buildem: štítek „Rezervace uzavřeny“, hero akce „Zeptat se na místo“ + „Další kurzy a akce“, `.booking-box--closed` s hláškou „Uzávěrka přihlášek už proběhla“, bez `.booking-box__payment`, e-mail lektorky s předmětem `Dotaz k termínu: …` (ne předvyplněná rezervace). Po testu soubor vrať a zkontroluj `npm run build`.
 - **Test témat (`/temata/…`):** ověř, že H1 i `<title>` obsahují aktuální rok, `[data-year]` je ve H1 (`<span data-year>2026</span>`), aktuální karty odpovídají `series` (u témat bez vypsaného termínu je empty-state + „Již proběhlo“), archivní box vypisuje všechny unikátní tituly, blok „Mohlo by se vám líbit“ zobrazuje relevantní témata včetně zpětných odkazů, FAQ i JSON-LD jsou validní a v HTML jsou odkazy `/kurzy/`, `/probehlo/` a `SITE.whatsapp`. Ročníkový fallback lze ověřit v Playwrightu úpravou `data-build-year` v odpovědi na předchozí rok (případně `page.clock` na leden dalšího roku) – `main.ts` musí přepsat `[data-year]` i title/meta s `data-year`.
-- **Test archivu (`/probehlo/`):** ověř, že archivní karty odpovídající tématům mají chipy „Téma:“ s funkčními odkazy na `/temata/{slug}/` (např. „Workshop jarní vázaný věnec“ → věnce + jarní tvoření, „Workshop macramé sova“ → macramé, „Kurz kraslice…“ → jarní tvoření), filtr let funguje a akce bez tématu (prodeje/oslavy) chipy nemají. Zkontroluj, že počet prolinkovaných karet odpovídá aktuálním `archiveKeywords` (nyní 131 z 139).
+- **Test archivu (`/probehlo/`):** ověř, že každá karta má nadpis odkazující na `/kurzy/{slug}/`, karty odpovídající tématům mají chipy „Téma:“ s funkčními odkazy na `/temata/{slug}/` (např. „Workshop jarní vázaný věnec“ → věnce + jarní tvoření, „Workshop macramé sova“ → macramé, „Kurz kraslice…“ → jarní tvoření), filtr let funguje a akce bez tématu (prodeje/oslavy) chipy nemají. Zkontroluj, že počet prolinkovaných karet odpovídá aktuálním `archiveKeywords` (nyní 131 z 139), a otevři náhodný archivní detail – nahoře „Proběhlo“, plakát celý, 3 karty aktuální nabídky, chipy témat, další archivní akce a odkaz zpět do archivu.
 - **Test lokalit (`/kurzy/okoli/…`):** zkontroluj, že se načítá rozcestník s 10 kartami, každá lokalita má správný název, H1/title s rokem, dojezdové karty (min/km/trasa), odkazy `/kurzy/`, `/kurzy/okoli/`, `/kontakt/` a všech 22 témat, FAQ i JSON-LD (`LocalBusiness` s `areaServed` a `hasMap`, `CollectionPage` s `about` City, `ItemList`, `FAQPage`). Ověř, že lokality nejdou do mínusu na mobilu (chips se zalamují) a že tématické stránky mají blok „Dojezd z okolních měst“ s 10 chipy.
 
 ### 9.3 Časté chyby a jak se jim vyhnout
@@ -895,6 +901,7 @@ Poznámky k auditu:
 | D26 | **`/rezervace/` je přímý redirect na Reservanto** | Klient nechce mezipage s rozcestníkem rezervací – rezervace prostoru jde rovnou do Reservanta (`SITE.reservanto`) | `/rezervace/` je v `redirects` v `astro.config.mjs` → `https://booking.reservanto.cz/Modal/?id=18857` (Astro vygeneruje meta refresh 0 s canonical a noindex, není v sitemapě); `src/pages/rezervace.astro` a `src/content/pages/rezervace.md` odstraněny; odkaz „Rezervace“ v patičce míří přímo na Reservanto (`target="_blank" rel="noopener"`); build 60 stránek (59 URL v sitemapě) + 24 redirectů |
 | D27 | **Rozlišení poptávky a rezervace na `/pronajem/`** | Tlačítko „Poptat termín“ u ceníkových karet nemá posílat rovnou do Reservanta – poptávka pronájmu se řeší e-mailem (termín, počet osob, představa), rezervace až přes Reservanto | `Poptat termín` (u každé ceny, v kartě „Rychlé info“ i v homepage sekci „Pronájem prostoru“), `Nezávazně poptat` i `Poslat poptávku` míří na `mailto:` s předmětem `Poptávka pronájmu Atelieru Mentolka` (u ceny i s názvem balíčku); `Rezervovat termín` v hero na `/pronajem/` zůstává na Reservanto |
 | D28 | **Automatická detekce nové verze webu (bez tvrdého F5)** | Web je statický na GitHub Pages; prohlížeč i CDN mohou držet staré HTML/CSS/JS v cache, takže po nasazení uživatel nevidí změny, dokud nedá tvrdý refresh | `astro.config.mjs` počítá `buildId` (CI `GITHUB_RUN_ID`+`GITHUB_RUN_ATTEMPT`, lokálně čas startu) → Vite `define __BUILD_ID__` → `BUILD_ID` v `site.ts`; `BaseLayout` ho vypíše do `<html data-build-id>`, endpoint `src/pages/version.json.ts` generuje `/version.json`. `main.ts` kontroluje verzi po 1,5 s, při návratu na kartu, fokusu, bfcache a každou minutu (`fetch` s `cache: 'no-store'`); při rozdílu `location.replace` na `?_v={buildId}` (čerstvé HTML), `_v` se po načtení uklidí a `sessionStorage` brání smyčce. Ověřeno Playwrightem proti preview (reload + úklid URL + bez smyčky) |
+| D29 | **Každá archivní akce (139) má vlastní trvalou stránku `/kurzy/{slug}/`** | Archiv měl jen grid s lightboxem a žádné jednotlivé URL, takže se ztrácela long-tail poptávka (workshop macramé sova, zážitková mozaika Slaný…) a nebylo kam posílat návštěvníky z témat; cílem je sbírat návštěvnost a nabídnout aktuální kurzy pod proběhlou akcí | Archivní `slug` (`{YYYY-MM-DD}-{ascii}`, výjimečně `{YYYY}-{ascii}`) je uložený v `probehlo.md`; stránky řeší router `kurzy/[slug].astro` + `ArchiveEventDetail.astro` (stejný namespace jako kurzy; 2027+ kurzy si nechávají stávající slug `{series}-{YYYY-MM-DD}-{HHmm}`). Detail: nahoře „Proběhlo“, datum, plakát celý, CTA WhatsApp + aktuální kurzy, pod tím 3 karty aktuální nabídky, témata, další archivní akce, Facebook, WhatsApp CTA. SEO: unikátní title (≤68) / description (≤175), canonical, OG z plakátu, `BreadcrumbList` + `WebPage` (bez `Event`). Odkazy z `/probehlo/` a archivního výpisu témat na detaily; validátor hlídá unikátní slug, shodu data/roku a obrázek; build 200 stránek (199 URL v sitemapě) |
 
 ---
 

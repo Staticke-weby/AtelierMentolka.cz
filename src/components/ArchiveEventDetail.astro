@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+import EventCard from './EventCard.astro';
+import WhatsAppCta from './WhatsAppCta.astro';
+import { getSiteContent, type ArchiveEventEntry } from '../lib/content';
+import { getImageMeta } from '../lib/imageMeta';
+import {
+  SITE,
+  archiveSeoDescription,
+  archiveSeoTitle,
+  normalizeText,
+  resolveYearTokens,
+} from '../lib/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+interface Props {
+  archive: ArchiveEventEntry;
+}
+
+const { archive } = Astro.props;
+const content = await getSiteContent();
+const detailPath = `/kurzy/${archive.slug}/`;
+const detailUrl = new URL(detailPath, SITE.url).toString();
+const posterUrl = new URL(archive.image, SITE.url).toString();
+const normalizedArchiveTitle = normalizeText(archive.title);
+const duplicateTitle =
+  content.archiveEvents.filter((event) => normalizeText(event.title) === normalizedArchiveTitle).length > 1;
+const seoTitle = archiveSeoTitle(archive.title, archive.year, duplicateTitle ? archive.date : undefined);
+const seoDescription = archiveSeoDescription(archive.title, archive.tag, archive.date);
+const when = /^\d{4}$/.test(archive.date) ? `v roce ${archive.date}` : archive.date;
+const posterMeta = getImageMeta(archive.image);
+
+const breadcrumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Proběhlo', href: '/probehlo/' },
+  { name: archive.title, href: detailPath },
+];
+
+const topicIds = new Set(archive.topics.map((topic) => topic.id));
+const matchesTopic = (series: string) =>
+  (content.topicsBySeries.get(series) ?? []).some((topic) => topicIds.has(topic.id));
+
+// Aktuální nabídka: přednostně kurzy stejného tématu, zbytek doplnit nejbližšími termíny.
+const relatedUpcoming = [
+  ...content.upcomingEvents.filter((event) => matchesTopic(event.data.series)),
+  ...content.upcomingEvents.filter((event) => !matchesTopic(event.data.series)),
+].slice(0, 3);
+
+// Další archivní akce ke stejnému tématu (bez duplicitních názvů, max. 6).
+const relatedArchive = (() => {
+  const seen = new Set<string>([normalizeText(archive.title)]);
+  const candidates = content.archiveEvents
+    .filter((event) => event.slug !== archive.slug)
+    .map((event) => ({
+      event,
+      score: event.topics.filter((topic) => topicIds.has(topic.id)).length,
+    }))
+    .filter(({ event, score }) => (topicIds.size > 0 ? score > 0 : event.tag === archive.tag))
+    .sort((a, b) => b.score - a.score);
+  const result: ArchiveEventEntry[] = [];
+  for (const { event } of candidates) {
+    const key = normalizeText(event.title);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(event);
+    if (result.length >= 6) break;
+  }
+  return result;
+})();
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${detailUrl}#webpage`,
+    url: detailUrl,
+    name: seoTitle,
+    description: seoDescription,
+    inLanguage: 'cs-CZ',
+    isPartOf: { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/` },
+    primaryImageOfPage: { '@type': 'ImageObject', url: posterUrl, caption: archive.alt },
+  },
+];
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={archive.image}
+  ogImageAlt={archive.alt}
+  ogType="article"
+  schema={schema}
+>
+  <article class="event-detail archive-detail">
+    <header class="event-hero">
+      <div class="event-hero__decor" aria-hidden="true"></div>
+      <div class="container">
+        <Breadcrumbs items={breadcrumbs} />
+        <div class="event-hero__grid">
+          <div class="event-hero__main">
+            <div class="event-hero__badges">
+              <span class="tag tag--mint">{archive.tag}</span>
+              <span class="event-status event-status--past">Proběhlo</span>
+            </div>
+
+            <h1>{archive.title}</h1>
+            <p class="event-hero__excerpt">
+              Tato akce se konala {when} v Atelieru Mentolka. Prohlédněte si plakát a podívejte se, co se
+              chystá příště – nebo nás sledujte, ať vám neuteče další termín.
+            </p>
+
+            <dl class="event-meta">
+              <div class="event-meta__item">
+                <dt><Icon name="calendar" size={19} /></dt>
+                <dd>
+                  <small>Datum</small>
+                  <strong>{archive.date}</strong>
+                  <span>Akce už proběhla</span>
+                </dd>
+              </div>
+              <div class="event-meta__item">
+                <dt><Icon name="map-pin" size={19} /></dt>
+                <dd>
+                  <small>Místo</small>
+                  <strong>Atelier Mentolka</strong>
+                  <span>Tuřany 77, Tuřany u Slaného</span>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="event-hero__actions">
+              <a class="btn btn--wa btn--lg" href={SITE.whatsapp} target="_blank" rel="noopener nofollow">
+                <Icon name="whatsapp" size={20} /> Hlídat nový termín
+              </a>
+              <a class="btn btn--secondary btn--lg" href="/kurzy/">
+                Aktuální kurzy a akce <Icon name="arrow-right" size={18} />
+              </a>
+            </div>
+            <p class="archive-detail__back">
+              <a class="link-arrow" href="/probehlo/"><Icon name="arrow-left" size={15} /> Zpět do archivu akcí</a>
+            </p>
+          </div>
+
+          <aside class="event-hero__poster" aria-label={`Plakát akce: ${archive.title}`}>
+            <a
+              href={archive.image}
+              target="_blank"
+              rel="noopener"
+              aria-label={`Otevřít plakát akce ${archive.title} v plné velikosti`}
+            >
+              <img
+                src={archive.image}
+                alt={archive.alt}
+                width={posterMeta?.width ?? 800}
+                height={posterMeta?.height ?? 1120}
+                loading="eager"
+                fetchpriority="high"
+              />
+            </a>
+            <span class="event-hero__poster-hint">
+              <Icon name="arrow-up-right" size={14} /> Plakát akce · klikněte pro zvětšení
+            </span>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <section class="section section--cream-2 event-related archive-detail__offer" aria-labelledby="current-offer-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text" data-reveal>
+            <p class="eyebrow">Aktuální nabídka</p>
+            <h2 class="section-title" id="current-offer-title">Co se chystá <em>v Mentolce</em></h2>
+          </div>
+          <a class="btn btn--secondary section-head__link" href="/kurzy/">
+            Všechny termíny <Icon name="arrow-right" size={17} />
+          </a>
+        </div>
+
+        {
+          relatedUpcoming.length > 0 ? (
+            <div class="events-grid">
+              {relatedUpcoming.map((event) => (
+                <EventCard event={event} />
+              ))}
+            </div>
+          ) : (
+            <p class="archive-detail__empty" data-reveal>
+              Právě nemáme vypsané další termíny. <a href={SITE.whatsapp} target="_blank" rel="noopener nofollow">Přidejte se do VIP skupiny na WhatsApp</a> a dozvíte se o nových kurzech jako první.
+            </p>
+          )
+        }
+
+        {
+          archive.topics.length > 0 && (
+            <div class="event-topics archive-detail__topics" data-reveal>
+              <strong>Téma akce:</strong>
+              {archive.topics.map((topic) => (
+                <a class="topic-chip" href={`/temata/${topic.id}/`}>
+                  <Icon name={topic.data.icon} size={15} /> {resolveYearTokens(topic.data.title)}
+                </a>
+              ))}
+              <a class="link-arrow" href="/kurzy/">Další kurzy a témata <Icon name="arrow-right" size={15} /></a>
+            </div>
+          )
+        }
+
+        <p class="archive-detail__follow" data-reveal>
+          <Icon name="facebook" size={17} />
+          <span>
+            Novější fotoreporty a videa z akcí najdete na
+            <a href={SITE.facebook} target="_blank" rel="noopener">Facebooku Atelieru Mentolka <Icon name="arrow-up-right" size={14} /></a>.
+          </span>
+        </p>
+      </div>
+    </section>
+
+    {
+      relatedArchive.length > 0 && (
+        <section class="section section--white archive-detail__related" aria-labelledby="related-archive-title">
+          <div class="container">
+            <div class="section-head">
+              <div class="section-head__text" data-reveal>
+                <p class="eyebrow">Z archivu</p>
+                <h2 class="section-title" id="related-archive-title">Další akce <em>k tématu</em></h2>
+              </div>
+              <a class="link-arrow section-head__link" href="/probehlo/">
+                Celý archiv <Icon name="arrow-right" size={17} />
+              </a>
+            </div>
+            <ul class="archive-related-list">
+              {relatedArchive.map((event) => (
+                <li>
+                  <a class="archive-related-item" href={`/kurzy/${event.slug}/`}>
+                    <span class="archive-related-item__date"><Icon name="calendar" size={14} /> {event.date}</span>
+                    <span class="archive-related-item__title">{event.title}</span>
+                    <span class="tag tag--mint">{event.tag}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <WhatsAppCta
+      compact
+      title="Chcete být u toho"
+      accent="příště?"
+      text="Přidejte se do VIP skupiny na WhatsApp a dozvíte se o nových kurzech, workshopech a akcích v Mentolce jako první. Ať vám neuteče další dobrý termín."
+      perks={[
+        'Nové kurzy a akce jako první',
+        'Volná místa a připomínky blížících se událostí',
+        'Možnost zeptat se nás přímo ve skupině',
+      ]}
+    />
+  </article>
+</BaseLayout>
